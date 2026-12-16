@@ -17,7 +17,7 @@ WordPress plugin that turns a post into ready-to-share social media images: a co
 ## Requirements
 
 - **WordPress:** 7.0 or higher
-- **PHP:** 8.4 or higher
+- **PHP:** 8.3 or higher
 
 ## Installation
 

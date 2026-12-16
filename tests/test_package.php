@@ -6,7 +6,7 @@ $main = file_get_contents( $root . '/smi-studio.php' );
 
 check( (bool) preg_match( '/^\d+\.\d+\.\d+$/', SMI_VERSION ), 'version is X.Y.Z' );
 check( str_contains( file_get_contents( $root . '/CHANGELOG.md' ), '## [' . SMI_VERSION . ']' ), 'changelog entry for the current version' );
-check( str_contains( $main, 'Requires at least: 7.0' ) && str_contains( $main, 'Tested up to:      7.2' ) && str_contains( $main, 'Requires PHP:      8.4' ), 'WordPress and PHP requirements' );
+check( str_contains( $main, 'Requires at least: 7.0' ) && str_contains( $main, 'Tested up to:      7.2' ) && str_contains( $main, 'Requires PHP:      8.3' ), 'WordPress and PHP requirements' );
 check( str_contains( $main, 'GPL-3.0-or-later' ) && str_contains( file_get_contents( $root . '/LICENSE' ), 'GNU GENERAL PUBLIC LICENSE' ), 'GPL-3.0-or-later with the licence text' );
 check( str_contains( $main, 'Text Domain:       smi-studio' ) && str_contains( $main, 'Domain Path:       /languages' ), 'text domain' );
 check( str_contains( file_get_contents( $root . '/README.md' ), 'WordPress:** 7.0' ) && str_contains( file_get_contents( $root . '/README.tr.md' ), 'WordPress 7.0' ), 'READMEs state the requirements' );

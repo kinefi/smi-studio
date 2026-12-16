@@ -7,7 +7,7 @@
  * Version:           1.0.0
  * Requires at least: 7.0
  * Tested up to:      7.2
- * Requires PHP:      8.4
+ * Requires PHP:      8.3
  * Author:            kinefi
  * Author URI:        https://github.com/kinefi
  * License:           GPL-3.0-or-later

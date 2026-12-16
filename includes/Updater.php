@@ -106,7 +106,7 @@ final readonly class Updater {
 			'url'          => $release['url'],
 			'package'      => $release['package'],
 			'tested'       => '',
-			'requires_php' => '8.4',
+			'requires_php' => '8.3',
 		];
 	}
 
@@ -125,7 +125,7 @@ final readonly class Updater {
 			'version'       => $release['version'],
 			'author'        => '<a href="https://github.com/kinefi">kinefi</a>',
 			'homepage'      => 'https://github.com/' . self::REPO,
-			'requires_php'  => '8.4',
+			'requires_php'  => '8.3',
 			'download_link' => $release['package'],
 			'sections'      => [
 				'changelog' => '<pre style="white-space: pre-wrap;">' . esc_html( $release['notes'] ) . '</pre>',

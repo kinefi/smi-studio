@@ -17,7 +17,7 @@ Bir yazıdan paylaşıma hazır sosyal medya görselleri üreten WordPress eklen
 ## Gereksinimler
 
 - WordPress 7.0 veya üzeri
-- PHP 8.4 veya üzeri
+- PHP 8.3 veya üzeri
 
 ## Kurulum
 
