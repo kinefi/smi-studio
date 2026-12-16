@@ -1,0 +1,21 @@
+# English translations, keyed by the Turkish source string.
+T = {
+    'Ayarlar': 'Settings',
+    'Ayarları ve şablonları da sil': 'Also delete the settings and templates',
+    'Bu işlem için yetkiniz yok.': 'You are not allowed to do this.',
+    'Bu sayfaya erişim izniniz yok.': 'You are not allowed to access this page.',
+    'Eklenti silinirken': 'When the plugin is deleted',
+    "GitHub'a ulaşılamadı. Biraz sonra tekrar deneyin.": 'GitHub could not be reached. Try again in a moment.',
+    'Görsel stüdyosu arayüzü sonraki sürümde eklenecek.': 'The studio interface will be added in a later release.',
+    'Görsel üretebilen roller': 'Roles that can generate images',
+    'Güncellemeyi şimdi denetle': 'Check for updates now',
+    'Kapağın sağ üst köşesinde görünür. Boş bırakırsanız hiçbir şey yazılmaz.': 'Shown in the top right corner of the cover. Leave it empty to show nothing.',
+    'Kurulu sürüm %s güncel.': 'Installed version %s is up to date.',
+    'Marka metni': 'Brand text',
+    'SMI Studio': 'SMI Studio',
+    'SMI Studio Ayarları': 'SMI Studio Settings',
+    'Yazarsız yazılarda gösterilecek ad': 'Name shown on posts without an author',
+    'Yeni sürüm var: %2$s (kurulu: %1$s). Eklentiler sayfasından güncelleyebilirsiniz.': 'A new version is available: %2$s (installed: %1$s). You can update it on the Plugins page.',
+    'Yöneticiler her zaman görsel üretebilir.': 'Administrators can always generate images.',
+    'İşaretlemezseniz eklentiyi silseniz de ayarlarınız korunur. Görseller sunucuda saklanmadığı için silinecek başka veri yoktur.': 'If you leave this unticked, your settings are kept even when you delete the plugin. Images are not stored on the server, so there is no other data to remove.',
+}

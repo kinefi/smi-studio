@@ -1,0 +1,4 @@
+/* SMI Studio admin page. The interface is added in a later release. */
+.smi-studio #smi-studio-root {
+	max-width: 960px;
+}

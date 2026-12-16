@@ -1,0 +1,77 @@
+# SMI Studio translation template. Source language: Turkish.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: includes/AdminMenu.php
+msgid "Ayarlar"
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Ayarları ve şablonları da sil"
+msgstr ""
+
+#: includes/Updater.php
+msgid "Bu işlem için yetkiniz yok."
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Bu sayfaya erişim izniniz yok."
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Eklenti silinirken"
+msgstr ""
+
+#: includes/Updater.php
+msgid "GitHub'a ulaşılamadı. Biraz sonra tekrar deneyin."
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Görsel stüdyosu arayüzü sonraki sürümde eklenecek."
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Görsel üretebilen roller"
+msgstr ""
+
+#: includes/Updater.php
+msgid "Güncellemeyi şimdi denetle"
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Kapağın sağ üst köşesinde görünür. Boş bırakırsanız hiçbir şey yazılmaz."
+msgstr ""
+
+#: includes/Updater.php
+msgid "Kurulu sürüm %s güncel."
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Marka metni"
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "SMI Studio"
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "SMI Studio Ayarları"
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Yazarsız yazılarda gösterilecek ad"
+msgstr ""
+
+#: includes/Updater.php
+msgid "Yeni sürüm var: %2$s (kurulu: %1$s). Eklentiler sayfasından güncelleyebilirsiniz."
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Yöneticiler her zaman görsel üretebilir."
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "İşaretlemezseniz eklentiyi silseniz de ayarlarınız korunur. Görseller sunucuda saklanmadığı için silinecek başka veri yoktur."
+msgstr ""
+

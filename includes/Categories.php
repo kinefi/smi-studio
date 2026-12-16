@@ -1,0 +1,163 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SmiStudio;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Category templates: one entry per post category, holding the colours, ribbon label and icon the image
+ * renderer needs. The list lives in the `smi_categories` option; until it is saved the defaults are used.
+ */
+final readonly class Categories {
+	public const OPTION_KEY = 'smi_categories';
+	public const MAX        = 24;
+
+	/** Icon drawing data on a 24x24 grid (stroke only): key => [ stroke width, SVG path strings ]. */
+	public const ICONS = [
+		'pen'        => [
+			'stroke' => 1.8,
+			'paths'  => [ 'M12 19l7-7 3 3-7 7-3-3z', 'M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z', 'M2 2l7.586 7.586', 'M13 11a2 2 0 1 1-4 0a2 2 0 1 1 4 0' ],
+		],
+		'newspaper'  => [
+			'stroke' => 1.8,
+			'paths'  => [ 'M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2', 'M18 14h-8', 'M15 18h-5', 'M10 6h8v4h-8V6Z' ],
+		],
+		'globe'      => [
+			'stroke' => 1.65,
+			'paths'  => [ 'M3 13L7 3L11 13', 'M4.3 10H9.7', 'M21.5 14.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0', 'M18 14.5a3 6.5 0 1 1-6 0a3 6.5 0 1 1 6 0', 'M8.5 14.5H21.5' ],
+		],
+		'people'     => [
+			'stroke' => 1.65,
+			'paths'  => [
+				'M9.2 14a2.2 2.2 0 1 1-4.4 0a2.2 2.2 0 1 1 4.4 0',
+				'M3 20.5c0-2 1.8-3.3 4-3.3s4 1.3 4 3.3',
+				'M19.2 14a2.2 2.2 0 1 1-4.4 0a2.2 2.2 0 1 1 4.4 0',
+				'M13 20.5c0-2 1.8-3.3 4-3.3s4 1.3 4 3.3',
+				'M8 3.5h8a2.5 2.5 0 0 1 2.5 2.5v2.5A2.5 2.5 0 0 1 16 11h-3l-2.5 2v-2H8A2.5 2.5 0 0 1 5.5 8.5V6A2.5 2.5 0 0 1 8 3.5Z',
+				'M9.5 7.2h.01',
+				'M12 7.2h.01',
+				'M14.5 7.2h.01',
+			],
+		],
+		'layers'     => [
+			'stroke' => 1.8,
+			'paths'  => [ 'M12 2L2 7l10 5 10-5-10-5z', 'M2 12l10 5 10-5', 'M2 17l10 5 10-5' ],
+		],
+	];
+
+	/**
+	 * Ready-made categories (the El Yazmaları set). Tint is the overlay laid over the cover photo, as
+	 * "r,g,b,alpha".
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	public static function defaults(): array {
+		return [
+			self::row( 'yazmalar', 'Yazmalar', '#7A1B33', '#DF5676', '68,12,26,0.44', 'pen' ),
+			self::row( 'haber-yorum', 'Haber Yorum', '#213827', '#6BB380', '14,32,19,0.46', 'newspaper' ),
+			self::row( 'tercumeler', 'Tercümeler', '#1D3E44', '#68B8C4', '12,34,38,0.46', 'newspaper' ),
+			self::row( 'forum', 'Forum', '#4D5D50', '#AFC4B2', '28,36,30,0.44', 'globe' ),
+			self::row( 'soylemeler', 'Söylemeler', '#1A1A18', '#DFAF5A', '12,12,10,0.50', 'people' ),
+			self::row( 'derlemeler', 'Derlemeler', '#2C3E52', '#82ACD4', '18,28,40,0.46', 'layers' ),
+		];
+	}
+
+	/** @return array<int, array<string, string>> The saved list, or the defaults when nothing valid is saved. */
+	public static function all(): array {
+		$saved = get_option( self::OPTION_KEY, [] );
+		if ( ! is_array( $saved ) || [] === $saved ) {
+			return self::defaults();
+		}
+		$clean = self::sanitize( $saved );
+		return [] === $clean ? self::defaults() : $clean;
+	}
+
+	/** @return array<string, string>|null */
+	public static function find( string $slug ): ?array {
+		foreach ( self::all() as $category ) {
+			if ( $category['slug'] === $slug ) {
+				return $category;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Turkish-aware slug, the same rule as slugify() in assets/js/studio.js.
+	 */
+	public static function slugify( string $text ): string {
+		$map     = [
+			'ç' => 'c', 'Ç' => 'c', 'ğ' => 'g', 'Ğ' => 'g', 'ı' => 'i', 'İ' => 'i', 'ö' => 'o', 'Ö' => 'o',
+			'ş' => 's', 'Ş' => 's', 'ü' => 'u', 'Ü' => 'u', 'â' => 'a', 'Â' => 'a', 'î' => 'i', 'Î' => 'i',
+			'û' => 'u', 'Û' => 'u',
+		];
+		$cleaned = strtolower( strtr( $text, $map ) );
+		$cleaned = trim( (string) preg_replace( '/[^a-z0-9]+/', '-', $cleaned ), '-' );
+		return '' === $cleaned ? '' : $cleaned;
+	}
+
+	/**
+	 * Validates a submitted list: unknown icons fall back to "pen", bad colours are dropped together with
+	 * their row, slugs are made unique, and at most MAX rows are kept.
+	 *
+	 * @param mixed $input Raw list.
+	 * @return array<int, array<string, string>>
+	 */
+	public static function sanitize( mixed $input ): array {
+		if ( ! is_array( $input ) ) {
+			return [];
+		}
+
+		$out  = [];
+		$seen = [];
+		foreach ( $input as $row ) {
+			if ( ! is_array( $row ) || count( $out ) >= self::MAX ) {
+				continue;
+			}
+			$name   = sanitize_text_field( (string) ( $row['name'] ?? '' ) );
+			$color  = sanitize_hex_color( (string) ( $row['color'] ?? '' ) );
+			$accent = sanitize_hex_color( (string) ( $row['accent'] ?? '' ) );
+			$slug   = self::slugify( (string) ( '' !== trim( (string) ( $row['slug'] ?? '' ) ) ? $row['slug'] : $name ) );
+			if ( '' === $name || '' === $slug || ! $color || ! $accent || isset( $seen[ $slug ] ) ) {
+				continue;
+			}
+
+			$tint = (string) ( $row['tint'] ?? '' );
+			if ( ! preg_match( '/^\d{1,3},\d{1,3},\d{1,3},(0|1|0?\.\d{1,2})$/', $tint ) || max( array_map( 'intval', array_slice( explode( ',', $tint ), 0, 3 ) ) ) > 255 ) {
+				$tint = self::derive_tint( $color );
+			}
+
+			$icon = (string) ( $row['icon'] ?? '' );
+			$seen[ $slug ] = true;
+			$out[]         = self::row( $slug, $name, $color, $accent, $tint, isset( self::ICONS[ $icon ] ) ? $icon : 'pen' );
+		}
+
+		return $out;
+	}
+
+	/** A dark overlay of the category colour (a quarter of its brightness, 46% opaque). */
+	public static function derive_tint( string $hex ): string {
+		$hex = ltrim( $hex, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		$channels = array_map( static fn( string $pair ): int => (int) round( hexdec( $pair ) * 0.25 ), str_split( $hex, 2 ) );
+		return implode( ',', $channels ) . ',0.46';
+	}
+
+	/** @return array<string, string> */
+	private static function row( string $slug, string $name, string $color, string $accent, string $tint, string $icon ): array {
+		return [
+			'slug'   => $slug,
+			'name'   => $name,
+			'color'  => $color,
+			'accent' => $accent,
+			'tint'   => $tint,
+			'icon'   => $icon,
+		];
+	}
+}

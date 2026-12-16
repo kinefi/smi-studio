@@ -1,0 +1,21 @@
+# Build output (the release workflow creates these)
+/build/
+*.zip
+release-notes.md
+
+# Dependencies (not used by the plugin itself)
+/vendor/
+/node_modules/
+composer.lock
+package-lock.json
+
+# Local artifacts
+*.log
+*.tmp
+__pycache__/
+*.pyc
+.env
+.env.*
+.idea/
+.vscode/
+.DS_Store
