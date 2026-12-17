@@ -1,0 +1,654 @@
+/**
+ * SMI Studio renderer: draws the cover and quote cards on a canvas (1080x1350 design units, 2x = 2160x2700 px).
+ * Text layout helpers are pure and testable in Node; the draw functions need a browser canvas.
+ */
+( function ( root, factory ) {
+	'use strict';
+	if ( typeof module === 'object' && module.exports ) {
+		module.exports = factory();
+	} else {
+		root.SmiRenderer = factory();
+	}
+}( typeof self !== 'undefined' ? self : this, function () {
+	'use strict';
+
+	var W = 1080;
+	var H = 1350;
+	var SCALE = 2;
+	var PAPER = '#D7D7C9';
+	var CAT_TEXT = '#F3EFE0';
+	var FONT = {
+		serif: 'Lora, Georgia, Cambria, serif',
+		sans: 'Inter, "Segoe UI", system-ui, sans-serif',
+		display: 'Oswald, Inter, "Segoe UI", sans-serif'
+	};
+	var ODAK = [ 'center', 'top', 'bottom', 'left', 'right' ];
+	var frameCache = { mask: null, canvas: null, color: '' };
+
+	/* ---------- Text layout (pure) ---------- */
+
+	function normalize( text ) {
+		return String( text ).replace( /[ \t\r\n\f]+/g, ' ' ).trim();
+	}
+
+	/** Words split further after a hyphen or dash that is followed by a letter (a line-break opportunity). */
+	function pieces( text ) {
+		var out = [];
+		normalize( text ).split( ' ' ).forEach( function ( word ) {
+			if ( ! word ) {
+				return;
+			}
+			var parts = word.replace( /([-–—])(?=[^\s\-–—\d])/g, '$1\u0001' ).split( '\u0001' );
+			parts.forEach( function ( part, i ) {
+				out.push( { t: part, sp: i === parts.length - 1 } );
+			} );
+		} );
+		return out;
+	}
+
+	/** Greedy line breaking; a word wider than the line is broken by characters (overflow-wrap: break-word). */
+	function wrapLines( measure, text, maxWidth ) {
+		var lines = [];
+		var cur = '';
+		var space = false;
+
+		function fits( s ) {
+			return measure( s ) <= maxWidth + 0.01;
+		}
+
+		function place( word ) {
+			var rest = word;
+			while ( rest.length && ! fits( rest ) ) {
+				var n = 1;
+				while ( n < rest.length - 1 && fits( rest.slice( 0, n + 1 ) ) ) {
+					n++;
+				}
+				lines.push( rest.slice( 0, n ) );
+				rest = rest.slice( n );
+			}
+			cur = rest;
+		}
+
+		pieces( text ).forEach( function ( p ) {
+			if ( cur === '' ) {
+				place( p.t );
+			} else {
+				var cand = cur + ( space ? ' ' : '' ) + p.t;
+				if ( fits( cand ) ) {
+					cur = cand;
+				} else {
+					lines.push( cur );
+					place( p.t );
+				}
+			}
+			space = p.sp;
+		} );
+
+		if ( cur !== '' ) {
+			lines.push( cur );
+		}
+		return lines;
+	}
+
+	/**
+	 * Shrinks the font until the wrapped text fits the box. Like the original program's data-autofit, the
+	 * check is "scrollHeight > clientHeight + 1"; `o.extra(size)` is how far the glyph area sticks out below
+	 * the last line box (a font whose content area is taller than the line height always does).
+	 */
+	function fitText( o ) {
+		var size = o.size;
+		var lines;
+		var h;
+		for ( ;; ) {
+			lines = wrapLines( o.measureFor( size ), o.text, o.width );
+			h = lines.length * size * o.lineHeight;
+			var client = Math.round( Math.min( h, o.maxHeight ) );
+			var scroll = Math.floor( h + ( o.extra ? o.extra( size ) : 0 ) );
+			if ( scroll <= client + 1 || size <= o.min ) {
+				break;
+			}
+			size = Math.max( o.min, size - o.step );
+		}
+		var overflow = h > o.maxHeight + 1;
+		if ( overflow ) {
+			lines = lines.slice( 0, Math.max( 1, Math.floor( o.maxHeight / ( size * o.lineHeight ) ) ) );
+		}
+		return { size: size, lines: lines, height: lines.length * size * o.lineHeight, overflow: overflow };
+	}
+
+	/* ---------- Canvas helpers ---------- */
+
+	function measurer( ctx, font, ls ) {
+		var native = 'letterSpacing' in ctx;
+		return function ( s ) {
+			ctx.font = font;
+			if ( native ) {
+				ctx.letterSpacing = ls + 'px';
+			}
+			var w = ctx.measureText( s ).width;
+			return native ? w : w + ls * Array.from( s ).length;
+		};
+	}
+
+	function metrics( ctx, font ) {
+		ctx.font = font;
+		if ( 'letterSpacing' in ctx ) {
+			ctx.letterSpacing = '0px';
+		}
+		var m = ctx.measureText( 'Hg' );
+		var a = m.fontBoundingBoxAscent !== undefined ? m.fontBoundingBoxAscent : m.actualBoundingBoxAscent;
+		var d = m.fontBoundingBoxDescent !== undefined ? m.fontBoundingBoxDescent : m.actualBoundingBoxDescent;
+		return { a: a, d: d, h: a + d };
+	}
+
+	/** Baseline of a line box of height lh whose top is at `top`. */
+	function baselineIn( met, top, lh ) {
+		return top + ( lh - met.h ) / 2 + met.a;
+	}
+
+	function drawText( ctx, s, x, y, o ) {
+		var native = 'letterSpacing' in ctx;
+		ctx.font = o.font;
+		ctx.fillStyle = o.color;
+		ctx.textBaseline = 'alphabetic';
+		ctx.textAlign = 'left';
+		if ( native ) {
+			ctx.letterSpacing = ( o.ls || 0 ) + 'px';
+		}
+		if ( o.shadow ) {
+			ctx.shadowColor = o.shadow.color;
+			ctx.shadowOffsetX = ( o.shadow.x || 0 ) * SCALE;
+			ctx.shadowOffsetY = o.shadow.y * SCALE;
+			ctx.shadowBlur = o.shadow.blur * SCALE;
+		}
+		if ( native || ! o.ls ) {
+			ctx.fillText( s, x, y );
+		} else {
+			Array.from( s ).forEach( function ( ch ) {
+				ctx.fillText( ch, x, y );
+				x += ctx.measureText( ch ).width + o.ls;
+			} );
+		}
+		ctx.shadowColor = 'transparent';
+		ctx.shadowBlur = 0;
+		ctx.shadowOffsetX = 0;
+		ctx.shadowOffsetY = 0;
+	}
+
+	function fillBox( ctx, x, y, w, h, color, shadow ) {
+		ctx.save();
+		if ( shadow ) {
+			ctx.shadowColor = shadow.color;
+			ctx.shadowOffsetX = ( shadow.x || 0 ) * SCALE;
+			ctx.shadowOffsetY = shadow.y * SCALE;
+			ctx.shadowBlur = shadow.blur * SCALE;
+		}
+		ctx.fillStyle = color;
+		ctx.fillRect( x, y, w, h );
+		ctx.restore();
+	}
+
+	function drawIcon( ctx, icon, x, y, size, stroke, color ) {
+		if ( ! icon ) {
+			return;
+		}
+		ctx.save();
+		ctx.translate( x, y );
+		ctx.scale( size / 24, size / 24 );
+		ctx.strokeStyle = color;
+		ctx.lineWidth = stroke;
+		ctx.lineCap = 'round';
+		ctx.lineJoin = 'round';
+		icon.paths.forEach( function ( d ) {
+			ctx.stroke( new Path2D( d ) );
+		} );
+		ctx.restore();
+	}
+
+	function upper( s ) {
+		return String( s ).toLocaleUpperCase( 'tr' );
+	}
+
+	function setup( canvas ) {
+		canvas.width = W * SCALE;
+		canvas.height = H * SCALE;
+		var ctx = canvas.getContext( '2d' );
+		ctx.setTransform( SCALE, 0, 0, SCALE, 0, 0 );
+		ctx.imageSmoothingEnabled = true;
+		ctx.imageSmoothingQuality = 'high';
+		return ctx;
+	}
+
+	function rgba( tint, alphaOverride ) {
+		var p = String( tint ).split( ',' );
+		return 'rgba(' + p[ 0 ] + ',' + p[ 1 ] + ',' + p[ 2 ] + ',' + ( alphaOverride === undefined ? p[ 3 ] : alphaOverride ) + ')';
+	}
+
+	function gradient( ctx, fromBottom, stops ) {
+		var g = fromBottom ? ctx.createLinearGradient( 0, H, 0, 0 ) : ctx.createLinearGradient( 0, 0, 0, H );
+		stops.forEach( function ( s ) {
+			g.addColorStop( s[ 0 ], s[ 1 ] );
+		} );
+		return g;
+	}
+
+	function strokeOf( icons, key, spot ) {
+		var icon = icons[ key ] || icons.pen;
+		return icon ? icon.stroke + ( spot ? ( icon.stroke >= 1.8 ? 0.2 : 0.15 ) : 0 ) : 1.8;
+	}
+
+	/* ---------- Cover ---------- */
+
+	function renderCover( canvas, d ) {
+		var ctx = setup( canvas );
+		var cat = d.category;
+		var icon = d.icons[ cat.icon ] || d.icons.pen;
+
+		ctx.fillStyle = '#0D0D0C';
+		ctx.fillRect( 0, 0, W, H );
+		if ( d.photo ) {
+			ctx.drawImage( d.photo, 0, 0, W, H );
+		}
+		ctx.fillStyle = gradient( ctx, false, [ [ 0, 'rgba(10,10,10,0.56)' ], [ 0.16, 'rgba(10,10,10,0.20)' ], [ 0.32, 'rgba(10,10,10,0)' ] ] );
+		ctx.fillRect( 0, 0, W, H );
+		ctx.fillStyle = gradient( ctx, true, [ [ 0, 'rgba(8,8,8,0.96)' ], [ 0.24, 'rgba(8,8,8,0.86)' ], [ 0.40, 'rgba(8,8,8,0.42)' ], [ 0.56, 'rgba(8,8,8,0.06)' ], [ 0.68, 'rgba(8,8,8,0)' ] ] );
+		ctx.fillRect( 0, 0, W, H );
+		ctx.fillStyle = gradient( ctx, true, [ [ 0, rgba( cat.tint ) ], [ 0.42, rgba( cat.tint, 0 ) ] ] );
+		ctx.fillRect( 0, 0, W, H );
+
+		fillBox( ctx, 0, 0, 16, H, cat.color );
+
+		var fc = 'rgba(248,245,236,0.24)';
+		fillBox( ctx, 42, 28, 1010, 1, fc );
+		fillBox( ctx, 42, 1321, 1010, 1, fc );
+		fillBox( ctx, 42, 29, 1, 1292, fc );
+		fillBox( ctx, 1051, 29, 1, 1292, fc );
+
+		/* Badge */
+		var labelFont = '500 30px ' + FONT.display;
+		var label = upper( cat.name );
+		var labelW = measurer( ctx, labelFont, 4.8 )( label );
+		var bw = 1 + 22 + 32 + 14 + labelW + 28 + 1;
+		var bh = 62;
+		fillBox( ctx, 66, 52, bw, bh, cat.color, { y: 10, blur: 28, color: 'rgba(0,0,0,0.42)' } );
+		var edge = 'rgba(255,255,255,0.16)';
+		fillBox( ctx, 66, 52, bw, 1, edge );
+		fillBox( ctx, 66, 52 + bh - 1, bw, 1, edge );
+		fillBox( ctx, 66, 53, 1, bh - 2, edge );
+		fillBox( ctx, 66 + bw - 1, 53, 1, bh - 2, edge );
+		drawIcon( ctx, icon, 66 + 1 + 22, 52 + 1 + 14, 32, strokeOf( d.icons, cat.icon, false ) * 1, CAT_TEXT );
+		var lm = metrics( ctx, labelFont );
+		drawText( ctx, label, 66 + 1 + 22 + 32 + 14, baselineIn( lm, 52 + 1 + 14 + 0.5 + 1, 30 ), { font: labelFont, color: CAT_TEXT, ls: 4.8 } );
+
+		/* Brand (right) */
+		var cy = 52 + bh / 2;
+		var right = 1024;
+		var logo = d.logo;
+		var lw = 0;
+		var lh = 52;
+		if ( logo ) {
+			lw = Math.min( 140, ( logo.width / logo.height ) * lh );
+		}
+		if ( d.brand ) {
+			var bf = '500 18px ' + FONT.display;
+			var bt = upper( d.brand );
+			var btw = measurer( ctx, bf, 3.6 )( bt );
+			var bx = right - lw - ( logo ? 14 : 0 ) - btw;
+			var bm = metrics( ctx, bf );
+			drawText( ctx, bt, bx, cy - bm.h / 2 + bm.a, { font: bf, color: 'rgba(248,245,236,0.90)', ls: 3.6, shadow: { y: 2, blur: 10, color: 'rgba(0,0,0,0.5)' } } );
+		}
+		if ( logo ) {
+			var lx = right - lw;
+			var ly = cy - lh / 2;
+			ctx.save();
+			ctx.shadowColor = 'rgba(0,0,0,0.45)';
+			ctx.shadowOffsetY = 6 * SCALE;
+			ctx.shadowBlur = 20 * SCALE;
+			ctx.fillStyle = '#000';
+			roundRect( ctx, lx, ly, lw, lh, 4 );
+			ctx.fill();
+			ctx.restore();
+			ctx.save();
+			roundRect( ctx, lx, ly, lw, lh, 4 );
+			ctx.clip();
+			ctx.drawImage( logo, lx, ly, lw, lh );
+			ctx.restore();
+		}
+
+		/* Content, laid out from the bottom edge (1294) */
+		var total = d.total || 1;
+		var authorFont = '500 28px ' + FONT.display;
+		var counterFont = '500 22px ' + FONT.display;
+		var am = metrics( ctx, authorFont );
+		var cm = metrics( ctx, counterFont );
+		var metaH = total > 1 ? Math.max( 28 * 1.1, cm.h ) : 28 * 1.1;
+		var metaTop = 1294 - metaH;
+		var rule = metaTop - 22 - 1;
+		fillBox( ctx, 66, rule, 950, 1, 'rgba(248,245,236,0.28)' );
+		drawText( ctx, upper( d.author ), 66, baselineIn( am, metaTop + ( metaH - 28 * 1.1 ) / 2, 28 * 1.1 ), { font: authorFont, color: CAT_TEXT, ls: 4.48 } );
+		if ( total > 1 ) {
+			var ctext = pad2( d.page ) + ' / ' + pad2( total ) + ' ';
+			var cw = measurer( ctx, counterFont, 3.08 )( ctext );
+			var arrow = 20;
+			var cx = 1016 - cw - arrow;
+			var cb = baselineIn( cm, metaTop + ( metaH - cm.h ) / 2, cm.h );
+			drawText( ctx, ctext, cx, cb, { font: counterFont, color: cat.accent, ls: 3.08 } );
+			var ay = cb - 22 * 0.34;
+			ctx.save();
+			ctx.strokeStyle = cat.accent;
+			ctx.lineWidth = 2;
+			ctx.lineCap = 'round';
+			ctx.lineJoin = 'round';
+			ctx.beginPath();
+			ctx.moveTo( cx + cw, ay );
+			ctx.lineTo( cx + cw + arrow - 2, ay );
+			ctx.moveTo( cx + cw + arrow - 8, ay - 5 );
+			ctx.lineTo( cx + cw + arrow - 2, ay );
+			ctx.lineTo( cx + cw + arrow - 8, ay + 5 );
+			ctx.stroke();
+			ctx.restore();
+		}
+
+		var titleBottom = rule - 32;
+		var tfit = fitText( {
+			text: d.title,
+			size: 62,
+			min: 34,
+			step: 1.5,
+			width: 950,
+			lineHeight: 1.15,
+			maxHeight: 440,
+			extra: function ( s ) {
+				var fm = metrics( ctx, '700 ' + s + 'px ' + FONT.serif );
+				return ( Math.round( fm.a ) + Math.round( fm.d ) - s * 1.15 ) / 2;
+			},
+			measureFor: function ( s ) {
+				return measurer( ctx, '700 ' + s + 'px ' + FONT.serif, -0.018 * s );
+			}
+		} );
+		var tfont = '700 ' + tfit.size + 'px ' + FONT.serif;
+		var tm = metrics( ctx, tfont );
+		var tlh = tfit.size * 1.15;
+		var ttop = titleBottom - tfit.height;
+		tfit.lines.forEach( function ( line, i ) {
+			drawText( ctx, line, 66, baselineIn( tm, ttop + i * tlh, tlh ), { font: tfont, color: '#F8F5EC', ls: -0.018 * tfit.size, shadow: { y: 4, blur: 24, color: 'rgba(0,0,0,0.55)' } } );
+		} );
+		fillBox( ctx, 66, ttop - 24 - 5, 84, 5, cat.accent );
+		return { titleSize: tfit.size, overflow: tfit.overflow };
+	}
+
+	/* ---------- Quote card ---------- */
+
+	function renderSpot( canvas, d ) {
+		var ctx = setup( canvas );
+		var cat = d.category;
+		var icon = d.icons[ cat.icon ] || d.icons.pen;
+		var ink = '#141414';
+
+		ctx.fillStyle = PAPER;
+		ctx.fillRect( 0, 0, W, H );
+
+		var fit = fitText( {
+			text: d.spot,
+			size: 38,
+			min: 26,
+			step: 1.5,
+			width: 928,
+			lineHeight: 1.56,
+			maxHeight: 980,
+			measureFor: function ( s ) {
+				return measurer( ctx, '400 ' + s + 'px ' + FONT.serif, 0 );
+			}
+		} );
+		var sfont = '400 ' + fit.size + 'px ' + FONT.serif;
+		var sm = metrics( ctx, sfont );
+		var slh = fit.size * 1.56;
+		var stop = 680 - fit.height / 2;
+		fit.lines.forEach( function ( line, i ) {
+			drawText( ctx, line, 76, baselineIn( sm, stop + i * slh, slh ), { font: sfont, color: ink, ls: 0 } );
+		} );
+
+		if ( d.frameMask ) {
+			ctx.drawImage( tintedFrame( d.frameMask, '#1A1A18' ), 0, 0, W, H );
+		}
+
+		/* Opening quote */
+		var qfont = '700 168px ' + FONT.serif;
+		var qm = metrics( ctx, qfont );
+		var qow = measurer( ctx, qfont, 0 )( '“' ) + 36;
+		fillBox( ctx, 60, 2, qow, 168 * 0.85, PAPER );
+		drawText( ctx, '“', 60 + 18, baselineIn( qm, 2, 168 * 0.85 ), { font: qfont, color: ink, ls: 0 } );
+
+		/* Category badge */
+		var bfont = '500 22px ' + FONT.display;
+		var blabel = upper( cat.name );
+		var blw = measurer( ctx, bfont, 2.64 )( blabel );
+		var bw = 22 + 24 + 10 + blw + 22;
+		var bx = 1012 - bw;
+		fillBox( ctx, bx - 10, 4 - 10, bw + 20, 44 + 20, PAPER );
+		fillBox( ctx, bx, 4, bw, 44, cat.color );
+		drawIcon( ctx, icon, bx + 22, 4 + 10, 24, strokeOf( d.icons, cat.icon, true ), CAT_TEXT );
+		var bm = metrics( ctx, bfont );
+		drawText( ctx, blabel, bx + 22 + 24 + 10, baselineIn( bm, 4 + 10 + 1, 22 ), { font: bfont, color: CAT_TEXT, ls: 2.64 } );
+
+		/* Page number */
+		var pfont = '700 42px ' + FONT.display;
+		var ptext = d.page + '/' + d.total;
+		var pw = measurer( ctx, pfont, 1.68 )( ptext );
+		var pm = metrics( ctx, pfont );
+		fillBox( ctx, 68, 1304, pw + 44, 42, PAPER );
+		drawText( ctx, ptext, 68 + 22, baselineIn( pm, 1304, 42 ), { font: pfont, color: cat.color, ls: 1.68 } );
+
+		/* Short title reference */
+		var rfont = '400 18px ' + FONT.sans;
+		var rmeasure = measurer( ctx, rfont, 0 );
+		var rtext = normalize( d.shortTitle || '' );
+		while ( rtext.length > 1 && rmeasure( rtext ) > 640 - 32 ) {
+			rtext = rtext.slice( 0, -2 ).trimEnd() + '…';
+		}
+		var rm = metrics( ctx, rfont );
+		var rw = rmeasure( rtext );
+		var rtop = 1339 - rm.h;
+		fillBox( ctx, 520 - ( rw + 32 ) / 2, rtop, rw + 32, rm.h, PAPER );
+		drawText( ctx, rtext, 520 - rw / 2, rtop + rm.a, { font: rfont, color: '#4E4D45', ls: 0 } );
+
+		/* Closing quote */
+		var cw = qow;
+		var cbox = 20 + 168 * 0.42;
+		var cx = 1020 - cw;
+		var cyTop = 1346 - cbox;
+		fillBox( ctx, cx, cyTop, cw, cbox, PAPER );
+		drawText( ctx, '”', cx + 18, baselineIn( qm, cyTop + 20, 168 * 0.42 ), { font: qfont, color: ink, ls: 0 } );
+		return { textSize: fit.size, overflow: fit.overflow };
+	}
+
+	function roundRect( ctx, x, y, w, h, r ) {
+		ctx.beginPath();
+		ctx.moveTo( x + r, y );
+		ctx.arcTo( x + w, y, x + w, y + h, r );
+		ctx.arcTo( x + w, y + h, x, y + h, r );
+		ctx.arcTo( x, y + h, x, y, r );
+		ctx.arcTo( x, y, x + w, y, r );
+		ctx.closePath();
+	}
+
+	function pad2( n ) {
+		return ( n < 10 ? '0' : '' ) + n;
+	}
+
+	/** The baked ink-edge frame (alpha only) filled with one colour; cached. */
+	function tintedFrame( mask, color ) {
+		if ( frameCache.mask === mask && frameCache.color === color ) {
+			return frameCache.canvas;
+		}
+		var c = document.createElement( 'canvas' );
+		c.width = W * SCALE;
+		c.height = H * SCALE;
+		var x = c.getContext( '2d' );
+		x.fillStyle = color;
+		x.fillRect( 0, 0, c.width, c.height );
+		x.globalCompositeOperation = 'destination-in';
+		x.drawImage( mask, 0, 0, c.width, c.height );
+		frameCache = { mask: mask, canvas: c, color: color };
+		return c;
+	}
+
+	/* ---------- Cover photo ---------- */
+
+	function gaussianKernel( sigma ) {
+		var r = Math.ceil( sigma * 3 );
+		var k = new Float32Array( 2 * r + 1 );
+		var sum = 0;
+		for ( var i = -r; i <= r; i++ ) {
+			k[ i + r ] = Math.exp( -( i * i ) / ( 2 * sigma * sigma ) );
+			sum += k[ i + r ];
+		}
+		for ( var j = 0; j < k.length; j++ ) {
+			k[ j ] /= sum;
+		}
+		return k;
+	}
+
+	function blurPlane( src, w, h, k ) {
+		var r = ( k.length - 1 ) / 2;
+		var tmp = new Float32Array( w * h );
+		var out = new Float32Array( w * h );
+		var x;
+		var y;
+		var i;
+		var acc;
+		for ( y = 0; y < h; y++ ) {
+			for ( x = 0; x < w; x++ ) {
+				acc = 0;
+				for ( i = -r; i <= r; i++ ) {
+					var xx = x + i < 0 ? 0 : ( x + i >= w ? w - 1 : x + i );
+					acc += src[ y * w + xx ] * k[ i + r ];
+				}
+				tmp[ y * w + x ] = acc;
+			}
+		}
+		for ( y = 0; y < h; y++ ) {
+			for ( x = 0; x < w; x++ ) {
+				acc = 0;
+				for ( i = -r; i <= r; i++ ) {
+					var yy = y + i < 0 ? 0 : ( y + i >= h ? h - 1 : y + i );
+					acc += tmp[ yy * w + x ] * k[ i + r ];
+				}
+				out[ y * w + x ] = acc;
+			}
+		}
+		return out;
+	}
+
+	function clamp255( v ) {
+		return v < 0 ? 0 : ( v > 255 ? 255 : v );
+	}
+
+	/** Unsharp mask (when enlarging), then the cover's contrast(1.06) saturate(0.96) look. */
+	function finishPixels( data, w, h, sharpen ) {
+		var n = w * h;
+		var p;
+		var c;
+		if ( sharpen ) {
+			var k = gaussianKernel( 1.8 );
+			for ( c = 0; c < 3; c++ ) {
+				var plane = new Float32Array( n );
+				for ( p = 0; p < n; p++ ) {
+					plane[ p ] = data[ p * 4 + c ];
+				}
+				var blurred = blurPlane( plane, w, h, k );
+				for ( p = 0; p < n; p++ ) {
+					var diff = plane[ p ] - blurred[ p ];
+					if ( Math.abs( diff ) >= 3 ) {
+						data[ p * 4 + c ] = clamp255( plane[ p ] + diff * 1.2 );
+					}
+				}
+			}
+		}
+		var s = 0.96;
+		var m = [ 0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s, 0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s, 0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s ];
+		for ( p = 0; p < n; p++ ) {
+			var i4 = p * 4;
+			var r = clamp255( ( data[ i4 ] / 255 - 0.5 ) * 1.06 * 255 + 127.5 );
+			var g = clamp255( ( data[ i4 + 1 ] / 255 - 0.5 ) * 1.06 * 255 + 127.5 );
+			var b = clamp255( ( data[ i4 + 2 ] / 255 - 0.5 ) * 1.06 * 255 + 127.5 );
+			data[ i4 ] = clamp255( m[ 0 ] * r + m[ 1 ] * g + m[ 2 ] * b );
+			data[ i4 + 1 ] = clamp255( m[ 3 ] * r + m[ 4 ] * g + m[ 5 ] * b );
+			data[ i4 + 2 ] = clamp255( m[ 6 ] * r + m[ 7 ] * g + m[ 8 ] * b );
+		}
+	}
+
+	/** Crop rectangle for a 4:5 cover; `odak` is where the crop sits (center, top, bottom, left, right). */
+	function cropRect( srcW, srcH, odak ) {
+		var ratio = 0.8;
+		var cw;
+		var ch;
+		var left = 0;
+		var top = 0;
+		if ( ODAK.indexOf( odak ) === -1 ) {
+			odak = 'center';
+		}
+		if ( srcW / srcH > ratio ) {
+			ch = srcH;
+			cw = Math.min( srcW, Math.max( 1, Math.round( srcH * ratio ) ) );
+			left = odak === 'left' ? 0 : ( odak === 'right' ? srcW - cw : Math.floor( ( srcW - cw ) / 2 ) );
+		} else {
+			cw = srcW;
+			ch = Math.min( srcH, Math.max( 1, Math.round( srcW / ratio ) ) );
+			top = odak === 'top' ? 0 : ( odak === 'bottom' ? srcH - ch : Math.floor( ( srcH - ch ) / 2 ) );
+		}
+		return { x: left, y: top, w: cw, h: ch };
+	}
+
+	/** Cropped, scaled and finished cover photo as a 2160x2700 canvas, plus its source size. */
+	function preparePhoto( img, odak ) {
+		var sw = img.naturalWidth || img.width;
+		var sh = img.naturalHeight || img.height;
+		var r = cropRect( sw, sh, odak );
+		var c = document.createElement( 'canvas' );
+		c.width = W * SCALE;
+		c.height = H * SCALE;
+		var x = c.getContext( '2d', { willReadFrequently: true } );
+		x.imageSmoothingEnabled = true;
+		x.imageSmoothingQuality = 'high';
+		x.drawImage( img, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height );
+		var upscale = Math.max( c.width / r.w, c.height / r.h );
+		var px = x.getImageData( 0, 0, c.width, c.height );
+		finishPixels( px.data, c.width, c.height, upscale > 1.15 );
+		x.putImageData( px, 0, 0 );
+		return { canvas: c, srcWidth: sw, srcHeight: sh, cropWidth: r.w, cropHeight: r.h, lowRes: r.h < 700 };
+	}
+
+	function ensureFonts( text ) {
+		if ( ! document.fonts || ! document.fonts.load ) {
+			return Promise.resolve();
+		}
+		var sample = ( text || '' ) + 'ğüşıöçĞÜŞİÖÇâîû“”’ 0123456789/';
+		return Promise.all( [ '400 38px Lora', '700 62px Lora', '500 30px Oswald', '700 42px Oswald', '400 18px Inter' ].map( function ( f ) {
+			return document.fonts.load( f, sample );
+		} ) );
+	}
+
+	function loadImage( url, cors ) {
+		return new Promise( function ( resolve, reject ) {
+			var img = new Image();
+			if ( cors ) {
+				img.crossOrigin = 'anonymous';
+			}
+			img.onload = function () {
+				resolve( img );
+			};
+			img.onerror = function () {
+				reject( new Error( 'image' ) );
+			};
+			img.src = url;
+		} );
+	}
+
+	return {
+		W: W, H: H, SCALE: SCALE, ODAK: ODAK,
+		normalize: normalize, pieces: pieces, wrapLines: wrapLines, fitText: fitText, cropRect: cropRect,
+		renderCover: renderCover, renderSpot: renderSpot, preparePhoto: preparePhoto,
+		ensureFonts: ensureFonts, loadImage: loadImage
+	};
+} ) );

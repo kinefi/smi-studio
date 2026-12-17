@@ -1,0 +1,91 @@
+'use strict';
+
+const assert = require( 'node:assert/strict' );
+const R = require( '../assets/js/renderer.js' );
+const S = require( '../assets/js/studio.js' );
+
+let count = 0;
+function test( name, fn ) {
+	fn();
+	count++;
+	console.log( '  ok  ' + name );
+}
+
+// 10 units per character, so widths are easy to reason about.
+const measure = ( s ) => s.length * 10;
+
+test( 'wrapLines breaks at spaces and keeps every word', () => {
+	const lines = R.wrapLines( measure, 'bir iki üç dört beş altı', 100 );
+	assert.deepEqual( lines, [ 'bir iki üç', 'dört beş', 'altı' ] );
+	assert.equal( lines.join( ' ' ), 'bir iki üç dört beş altı' );
+} );
+
+test( 'wrapLines breaks after a hyphen before a letter, not before a digit', () => {
+	assert.deepEqual( R.wrapLines( measure, 'aaaaaa-bbbbbb', 70 ), [ 'aaaaaa-', 'bbbbbb' ] );
+	assert.deepEqual( R.wrapLines( measure, 'aaaaaa-1234567', 100 ), [ 'aaaaaa-123', '4567' ] );
+} );
+
+test( 'wrapLines breaks a word that is wider than the line', () => {
+	assert.deepEqual( R.wrapLines( measure, 'abcdefghijkl', 50 ), [ 'abcde', 'fghij', 'kl' ] );
+	assert.deepEqual( R.wrapLines( measure, 'ab cdefghijkl', 50 ), [ 'ab', 'cdefg', 'hijkl' ] );
+} );
+
+test( 'wrapLines collapses white space and handles empty text', () => {
+	assert.deepEqual( R.wrapLines( measure, '  a \n\n b  ', 100 ), [ 'a b' ] );
+	assert.deepEqual( R.wrapLines( measure, '   ', 100 ), [] );
+} );
+
+test( 'fitText shrinks in steps until the text fits, never below the minimum', () => {
+	const text = 'kelime '.repeat( 40 ).trim();
+	const r = R.fitText( { text, size: 40, min: 20, step: 2, width: 400, lineHeight: 1.5, maxHeight: 300, measureFor: ( fs ) => ( s ) => s.length * fs * 0.25 } );
+	assert.ok( r.size < 40 && r.size >= 20 && r.height <= 301 && ! r.overflow, JSON.stringify( [ r.size, r.height ] ) );
+	const tiny = R.fitText( { text, size: 40, min: 30, step: 2, width: 100, lineHeight: 1.5, maxHeight: 60, measureFor: ( fs ) => ( s ) => s.length * fs * 0.25 } );
+	assert.equal( tiny.size, 30 );
+	assert.ok( tiny.overflow && tiny.lines.length === 1 );
+} );
+
+test( 'fitText honours the glyph overhang like the original autofit', () => {
+	const base = { text: 'kısa', size: 62, min: 34, step: 1.5, width: 900, lineHeight: 1.15, maxHeight: 440, measureFor: () => () => 100 };
+	assert.equal( R.fitText( base ).size, 62 );
+	const r = R.fitText( Object.assign( {}, base, { extra: ( fs ) => fs * 0.0645 } ) );
+	assert.ok( r.size < 62 && r.size >= 34 );
+} );
+
+test( 'cropRect keeps a 4:5 crop at the chosen focus', () => {
+	assert.deepEqual( R.cropRect( 1344, 768, 'center' ), { x: 365, y: 0, w: 614, h: 768 } );
+	assert.deepEqual( R.cropRect( 1344, 768, 'left' ), { x: 0, y: 0, w: 614, h: 768 } );
+	assert.deepEqual( R.cropRect( 1344, 768, 'right' ), { x: 730, y: 0, w: 614, h: 768 } );
+	assert.deepEqual( R.cropRect( 1000, 2000, 'top' ), { x: 0, y: 0, w: 1000, h: 1250 } );
+	assert.deepEqual( R.cropRect( 1000, 2000, 'bottom' ), { x: 0, y: 750, w: 1000, h: 1250 } );
+	assert.deepEqual( R.cropRect( 800, 1000, 'bogus' ), { x: 0, y: 0, w: 800, h: 1000 } );
+} );
+
+const para = ( n, tag ) => ( tag + ' ' ).repeat( Math.ceil( n / ( tag.length + 1 ) ) ).slice( 0, n ).trim();
+
+test( 'extractSpots takes 250-500 character paragraphs word for word', () => {
+	const ok = para( 300, 'kelime' );
+	const spots = S.extractSpots( [ 'Kısa ara başlık', 'Fotoğraf: ' + para( 300, 'foto' ), ok, ok, para( 100, 'kisa' ) + '.' ] );
+	assert.deepEqual( spots, [ ok ] );
+} );
+
+test( 'extractSpots builds sentence groups from long paragraphs and caps the list', () => {
+	const sentence = para( 140, 'cumle' ) + '.';
+	const long = [ sentence, sentence, sentence, sentence ].join( ' ' );
+	const spots = S.extractSpots( [ long ] );
+	assert.ok( spots.length >= 2 && spots.every( ( s ) => s.length >= 250 && s.length <= 500 && long.includes( s ) ) );
+	const many = [];
+	for ( let i = 0; i < 20; i++ ) {
+		many.push( para( 260, 'p' + i + 'x' ) );
+	}
+	assert.equal( S.extractSpots( many ).length, 12 );
+} );
+
+test( 'matchCategory maps post categories to template categories', () => {
+	const cats = [ { slug: 'yazmalar' }, { slug: 'haber-yorum' }, { slug: 'tercumeler' } ];
+	assert.equal( S.matchCategory( [ 'Genel', 'Tercümeler' ], cats ), 2 );
+	assert.equal( S.matchCategory( [ 'Haber' ], cats ), 1 );
+	assert.equal( S.matchCategory( [ 'Başka' ], cats ), 0 );
+	assert.equal( S.matchCategory( [], cats ), 0 );
+} );
+
+console.log( count + ' renderer tests passed.' );

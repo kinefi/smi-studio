@@ -3,6 +3,27 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-17
+
+### Added
+- **Post integration.** The studio can load a post: title (editable), author (editable), category (matched to a template category), featured image as the cover photo, and up to 12 quote suggestions taken word for word from the post (250–500 characters, one to three sentences of a long paragraph, captions and sub-headings skipped). Pick up to three spots; their text stays editable and a character counter flags lengths outside 250–500.
+- **Search** posts (any status you may edit) from the studio, and a **Social media images** link in the Posts list that opens the studio with that post loaded.
+- Optional logo for the cover (chosen in the studio, used for the session only).
+
+### Changed
+- The minimum PHP version is **8.3** (the CI matrix tests 8.3, 8.4 and 8.5).
+
+## [1.1.0] - 2026-12-17
+
+### Added
+- **Image renderer.** Cover and quote cards are drawn in the browser on a canvas (1080×1350 design size, exported at 2× = 2160×2700 PNG) for all six categories, with the original program's look: category badge and icon, brand text, accent bar, auto-fitting title and quote text, inked frame, page counter and short-title reference. Nothing is sent to the server.
+- Cover photo handling: 4:5 crop with focus (centre, top, bottom, left, right), a sharpening pass when a photo is enlarged, the cover's contrast and saturation look, and a low-resolution warning below 700 px crop height.
+- **Studio page** with a form, live preview tabs (cover and spots), and PNG download (single image or all one after another).
+- Bundled fonts (Inter, Lora, Oswald; SIL Open Font License 1.1) and a baked inked-frame image, so no external requests are made.
+
+### Notes
+- The opening and closing quote marks use Lora Bold on every computer, so the images look the same everywhere.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

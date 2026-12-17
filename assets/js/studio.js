@@ -48,5 +48,80 @@
 		return ( truncated || text.slice( 0, maxLen - 1 ) ) + '…';
 	}
 
-	return { slugify: slugify, shortenTitle: shortenTitle };
+	var SPOT_MIN = 250;
+	var SPOT_MAX = 500;
+	var SKIP_PREFIX = /^(fotoğraf:|fotograf:|kaynak:|görsel:|gorsel:)/i;
+
+	/**
+	 * Quote card candidates, word for word from the post: paragraphs of 250-500 characters, or one to three
+	 * consecutive sentences of a longer paragraph. At most 12. Captions and sub-headings are skipped.
+	 */
+	function extractSpots( paragraphs ) {
+		var out = [];
+		var seen = {};
+
+		function add( text ) {
+			var cleaned = String( text ).split( /\s+/ ).filter( Boolean ).join( ' ' );
+			if ( cleaned.length >= SPOT_MIN && cleaned.length <= SPOT_MAX && ! seen[ cleaned ] ) {
+				seen[ cleaned ] = true;
+				out.push( cleaned );
+			}
+		}
+
+		paragraphs.forEach( function ( raw ) {
+			var p = String( raw ).trim();
+			if ( SKIP_PREFIX.test( p ) ) {
+				return;
+			}
+			if ( p.length < 110 && ! /[.!?”"]$/.test( p ) ) {
+				return;
+			}
+			if ( p.length >= SPOT_MIN && p.length <= SPOT_MAX ) {
+				add( p );
+				return;
+			}
+			if ( p.length > SPOT_MAX ) {
+				var sentences = p.split( /(?<=[.!?])\s+/ ).map( function ( x ) {
+					return x.trim();
+				} ).filter( Boolean );
+				sentences.forEach( function ( s1, i ) {
+					add( s1 );
+					if ( i + 1 < sentences.length ) {
+						add( s1 + ' ' + sentences[ i + 1 ] );
+					}
+					if ( i + 2 < sentences.length ) {
+						add( s1 + ' ' + sentences[ i + 1 ] + ' ' + sentences[ i + 2 ] );
+					}
+				} );
+			}
+		} );
+
+		return out.slice( 0, 12 );
+	}
+
+	/** Index of the template category that fits the post's category names (exact slug, then partial); 0 if none. */
+	function matchCategory( names, categories ) {
+		var i;
+		var j;
+		var slug;
+		for ( i = 0; i < names.length; i++ ) {
+			slug = slugify( names[ i ] );
+			for ( j = 0; j < categories.length; j++ ) {
+				if ( categories[ j ].slug === slug ) {
+					return j;
+				}
+			}
+		}
+		for ( i = 0; i < names.length; i++ ) {
+			slug = slugify( names[ i ] );
+			for ( j = 0; j < categories.length; j++ ) {
+				if ( slug.indexOf( categories[ j ].slug ) !== -1 || categories[ j ].slug.indexOf( slug ) !== -1 ) {
+					return j;
+				}
+			}
+		}
+		return 0;
+	}
+
+	return { slugify: slugify, shortenTitle: shortenTitle, extractSpots: extractSpots, matchCategory: matchCategory, SPOT_MIN: SPOT_MIN, SPOT_MAX: SPOT_MAX };
 } ) );

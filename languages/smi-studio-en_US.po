@@ -3,6 +3,34 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: en_US\n"
 
+#: includes/Assets.php
+msgid "%d karakter"
+msgstr "%d characters"
+
+#: includes/Assets.php
+msgid "1. Yazı (isteğe bağlı)"
+msgstr "1. Post (optional)"
+
+#: includes/Assets.php
+msgid "2. İçerik"
+msgstr "2. Content"
+
+#: includes/Assets.php
+msgid "3. Kapak fotoğrafı"
+msgstr "3. Cover photo"
+
+#: includes/Assets.php
+msgid "4. Alıntı kartları (spot)"
+msgstr "4. Quote cards (spots)"
+
+#: includes/Assets.php
+msgid "Alt"
+msgstr "Bottom"
+
+#: includes/Assets.php
+msgid "Arama yapılamadı."
+msgstr "The search failed."
+
 #: includes/AdminMenu.php
 msgid "Ayarlar"
 msgstr "Settings"
@@ -10,6 +38,18 @@ msgstr "Settings"
 #: includes/AdminMenu.php
 msgid "Ayarları ve şablonları da sil"
 msgstr "Also delete the settings and templates"
+
+#: includes/Assets.php
+msgid "Başlık"
+msgstr "Title"
+
+#: includes/Assets.php
+msgid "Başlıksız"
+msgstr "Untitled"
+
+#: includes/Assets.php
+msgid "Bu görseli indir (PNG)"
+msgstr "Download this image (PNG)"
 
 #: includes/Updater.php
 msgid "Bu işlem için yetkiniz yok."
@@ -23,13 +63,29 @@ msgstr "You are not allowed to access this page."
 msgid "Eklenti silinirken"
 msgstr "When the plugin is deleted"
 
+#: includes/Assets.php
+msgid "Fotoğraf açılamadı."
+msgstr "The photo could not be opened."
+
+#: includes/Assets.php
+msgid "Fotoğraf hazırlanıyor…"
+msgstr "Preparing the photo…"
+
+#: includes/Assets.php
+msgid "Fotoğraf yükle"
+msgstr "Upload a photo"
+
 #: includes/Updater.php
 msgid "GitHub'a ulaşılamadı. Biraz sonra tekrar deneyin."
 msgstr "GitHub could not be reached. Try again in a moment."
 
+#: includes/Assets.php
+msgid "Görsel kaydedilemedi."
+msgstr "The image could not be saved."
+
 #: includes/AdminMenu.php
-msgid "Görsel stüdyosu arayüzü sonraki sürümde eklenecek."
-msgstr "The studio interface will be added in a later release."
+msgid "Görsel stüdyosu için JavaScript gerekir."
+msgstr "The studio needs JavaScript."
 
 #: includes/AdminMenu.php
 msgid "Görsel üretebilen roller"
@@ -39,17 +95,57 @@ msgstr "Roles that can generate images"
 msgid "Güncellemeyi şimdi denetle"
 msgstr "Check for updates now"
 
+#: includes/Assets.php
+msgid "Hepsini indir"
+msgstr "Download all"
+
+#: includes/Assets.php
+msgid "Kapak"
+msgstr "Cover"
+
+#: includes/Assets.php
+msgid "Kapak için bir fotoğraf seçin."
+msgstr "Choose a photo for the cover."
+
 #: includes/AdminMenu.php
 msgid "Kapağın sağ üst köşesinde görünür. Boş bırakırsanız hiçbir şey yazılmaz."
 msgstr "Shown in the top right corner of the cover. Leave it empty to show nothing."
+
+#: includes/Assets.php
+msgid "Kapağın sağ üst köşesine eklenir. Yalnızca bu oturumda kullanılır."
+msgstr "Added to the top right corner of the cover. Used for this session only."
+
+#: includes/Assets.php
+msgid "Kategori"
+msgstr "Category"
+
+#: includes/Assets.php
+msgid "Kullan"
+msgstr "Use"
 
 #: includes/Updater.php
 msgid "Kurulu sürüm %s güncel."
 msgstr "Installed version %s is up to date."
 
+#: includes/Assets.php
+msgid "Logo (isteğe bağlı)"
+msgstr "Logo (optional)"
+
 #: includes/AdminMenu.php
 msgid "Marka metni"
 msgstr "Brand text"
+
+#: includes/Assets.php
+msgid "Metin kutuya sığmadı, kısaltın."
+msgstr "The text does not fit the box, shorten it."
+
+#: includes/Assets.php
+msgid "Odak noktası"
+msgstr "Focus point"
+
+#: includes/Assets.php
+msgid "Orta"
+msgstr "Center"
 
 #: includes/AdminMenu.php
 msgid "SMI Studio"
@@ -59,9 +155,69 @@ msgstr "SMI Studio"
 msgid "SMI Studio Ayarları"
 msgstr "SMI Studio Settings"
 
+#: includes/Assets.php
+msgid "Sağ"
+msgstr "Right"
+
+#: includes/Assets.php
+msgid "Sol"
+msgstr "Left"
+
+#: includes/Assets.php
+msgid "Sonuç yok."
+msgstr "No results."
+
+#: includes/AdminMenu.php
+msgid "Sosyal medya görselleri"
+msgstr "Social media images"
+
+#: includes/Assets.php
+msgid "Spot %d"
+msgstr "Spot %d"
+
+#: includes/Assets.php
+msgid "Spot %d metni"
+msgstr "Text of spot %d"
+
+#: includes/Assets.php
+msgid "Spotlar yazıdan birebir alınmalıdır. En iyi sonuç için 250–500 karakter. En fazla 3 spot."
+msgstr "Spots must be taken word for word from the post. 250–500 characters work best. At most 3 spots."
+
+#: includes/Assets.php
+msgid "Yazar"
+msgstr "Author"
+
 #: includes/AdminMenu.php
 msgid "Yazarsız yazılarda gösterilecek ad"
 msgstr "Name shown on posts without an author"
+
+#: includes/Assets.php
+msgid "Yazı ara"
+msgstr "Search posts"
+
+#: includes/Assets.php
+msgid "Yazı başlığında ara…"
+msgstr "Search post titles…"
+
+#: includes/Assets.php
+msgid "Yazı yüklendi."
+msgstr "Post loaded."
+
+#: includes/Assets.php
+msgid "Yazı yüklenemedi."
+msgstr "The post could not be loaded."
+
+#: includes/Assets.php
+msgid "Yazı yükleniyor…"
+msgstr "Loading the post…"
+
+#: includes/Assets.php
+msgid "Yazıda uygun uzunlukta paragraf bulunamadı. Spotu elle yazabilirsiniz."
+msgstr "No paragraph of a suitable length was found in the post. You can type the spot by hand."
+
+#: includes/Assets.php
+msgid "Yazının öne çıkan görseli yok, fotoğrafı elle yükleyin."
+msgstr "The post has no featured image, upload a photo by hand."
 
 #: includes/Updater.php
 msgid "Yeni sürüm var: %2$s (kurulu: %1$s). Eklentiler sayfasından güncelleyebilirsiniz."
@@ -70,6 +226,30 @@ msgstr "A new version is available: %2$s (installed: %1$s). You can update it on
 #: includes/AdminMenu.php
 msgid "Yöneticiler her zaman görsel üretebilir."
 msgstr "Administrators can always generate images."
+
+#: includes/Assets.php
+msgid "düşük çözünürlük, görsel yumuşak çıkabilir"
+msgstr "low resolution, the image may look soft"
+
+#: includes/Assets.php
+msgid "Çıkar"
+msgstr "Remove"
+
+#: includes/Assets.php
+msgid "Öne çıkan görsel"
+msgstr "Featured image"
+
+#: includes/Assets.php
+msgid "Öne çıkan görsel okunamadı (başka bir adresten sunuluyor olabilir). Fotoğrafı elle yükleyin."
+msgstr "The featured image could not be read (it may be served from another address). Upload the photo by hand."
+
+#: includes/Assets.php
+msgid "Üst"
+msgstr "Top"
+
+#: includes/Assets.php
+msgid "Üç spot da dolu. Önce birini çıkarın."
+msgstr "All three spots are filled. Remove one first."
 
 #: includes/AdminMenu.php
 msgid "İşaretlemezseniz eklentiyi silseniz de ayarlarınız korunur. Görseller sunucuda saklanmadığı için silinecek başka veri yoktur."

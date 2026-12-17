@@ -1,0 +1,10 @@
+Bundled fonts (variable, latin and latin-ext subsets, from Google Fonts):
+
+  Inter    - Copyright The Inter Project Authors
+  Lora     - Copyright The Lora Project Authors
+  Oswald   - Copyright The Oswald Project Authors
+
+All three are licensed under the SIL Open Font License, Version 1.1.
+Full text: https://openfontlicense.org/open-font-license-official-text/
+
+The fonts are separate works and keep their own licence; the rest of the plugin is GPL-3.0-or-later.

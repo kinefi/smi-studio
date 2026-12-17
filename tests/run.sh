@@ -13,6 +13,6 @@ echo "== PHP tests =="
 for f in tests/test_*.php; do echo "-- $f"; php "$f"; done
 
 echo "== JS tests =="
-node tests/studio.test.js
+node tests/studio.test.js && node tests/renderer.test.js
 
 echo "All tests passed."

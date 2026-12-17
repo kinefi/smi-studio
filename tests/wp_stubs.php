@@ -23,6 +23,10 @@ function esc_html_e( $t ) { echo esc_html( $t ); }
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function esc_attr( $s ) { return esc_html( $s ); }
 function esc_url( $u ) { return esc_html( $u ); }
+function esc_url_raw( $u ) { return (string) $u; }
+function rest_url( $p = '' ) { return 'https://example.org/wp-json/' . $p; }
+function wp_create_nonce( $a = '' ) { return 'nonce123'; }
+function absint( $v ) { return abs( (int) $v ); }
 function sanitize_text_field( $s ) { return trim( preg_replace( '/\s+/', ' ', strip_tags( (string) $s ) ) ); }
 function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $k ) ); }
 function sanitize_hex_color( $c ) { return preg_match( '/^#([A-Fa-f0-9]{3}){1,2}$/', (string) $c ) ? $c : null; }

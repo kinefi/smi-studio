@@ -19,6 +19,22 @@ final class AdminMenu {
 	public function register(): void {
 		add_action( 'admin_menu', [ $this, 'register_menus' ] );
 		add_action( 'admin_init', [ $this, 'register_settings' ] );
+		add_filter( 'post_row_actions', [ $this, 'row_action' ], 10, 2 );
+	}
+
+	/**
+	 * Adds a "Social media images" link to posts in the list.
+	 *
+	 * @param array<string, string> $actions Row actions.
+	 * @param object                $post    The post.
+	 * @return array<string, string>
+	 */
+	public function row_action( array $actions, object $post ): array {
+		if ( 'post' === ( $post->post_type ?? '' ) && current_user_can( Permissions::CAP ) ) {
+			$url                = add_query_arg( [ 'page' => self::MENU_SLUG, 'post' => (int) $post->ID ], admin_url( 'admin.php' ) );
+			$actions['smi_studio'] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Sosyal medya görselleri', 'smi-studio' ) . '</a>';
+		}
+		return $actions;
 	}
 
 	public function register_menus(): void {
@@ -61,7 +77,7 @@ final class AdminMenu {
 		<div class="wrap smi-studio">
 			<h1><?php esc_html_e( 'SMI Studio', 'smi-studio' ); ?></h1>
 			<div id="smi-studio-root">
-				<p><?php esc_html_e( 'Görsel stüdyosu arayüzü sonraki sürümde eklenecek.', 'smi-studio' ); ?></p>
+				<noscript><p><?php esc_html_e( 'Görsel stüdyosu için JavaScript gerekir.', 'smi-studio' ); ?></p></noscript>
 			</div>
 		</div>
 		<?php

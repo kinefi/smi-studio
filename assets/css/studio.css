@@ -1,4 +1,28 @@
-/* SMI Studio admin page. The interface is added in a later release. */
-.smi-studio #smi-studio-root {
-	max-width: 960px;
-}
+/* SMI Studio admin page. */
+.smi-layout { display: grid; grid-template-columns: minmax(320px, 440px) minmax(320px, 1fr); gap: 32px; align-items: start; max-width: 1200px; }
+.smi-form h2 { margin: 24px 0 8px; font-size: 15px; }
+.smi-form h2:first-child { margin-top: 0; }
+.smi-field { display: block; margin: 0 0 14px; }
+.smi-label { display: block; font-weight: 600; margin-bottom: 4px; }
+.smi-field textarea, .smi-field input[type="text"], .smi-field input[type="search"] { width: 100%; max-width: none; }
+.smi-hint { color: #50575e; font-size: 12px; margin: 4px 0; }
+.smi-hint.is-bad, .smi-count.is-bad { color: #b32d2e; }
+.smi-count { font-size: 12px; color: #50575e; }
+.smi-status, .smi-note { min-height: 1.4em; color: #50575e; margin: 6px 0; }
+.smi-note { color: #b32d2e; }
+.smi-results { margin: 4px 0; padding: 0; list-style: none; }
+.smi-results li { margin: 0; padding: 4px 0; border-bottom: 1px solid #dcdcde; }
+.smi-cats { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.smi-cat { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.smi-swatch { width: 14px; height: 14px; border: 2px solid; border-radius: 2px; display: inline-block; }
+.smi-odak { display: flex; flex-wrap: wrap; gap: 6px; }
+.smi-odak .is-active, .smi-tabs .is-active { background: #2271b1; border-color: #2271b1; color: #fff; }
+.smi-candidates { margin: 8px 0 14px; padding-left: 20px; max-height: 280px; overflow: auto; border: 1px solid #dcdcde; background: #fff; }
+.smi-candidates li { margin: 8px 8px 8px 0; }
+.smi-candidates blockquote { margin: 4px 0 0; font-size: 12px; color: #1d2327; }
+.smi-preview { position: sticky; top: 48px; }
+.smi-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.smi-canvas-wrap { max-width: 520px; }
+.smi-canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: #0d0d0c; box-shadow: 0 2px 12px rgba(0, 0, 0, .25); }
+.smi-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 960px) { .smi-layout { grid-template-columns: 1fr; } .smi-preview { position: static; } }

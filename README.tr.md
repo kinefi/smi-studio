@@ -4,10 +4,12 @@
 
 Bir yazıdan paylaşıma hazır sosyal medya görselleri üreten WordPress eklentisi: yazı başına bir kapak ve en fazla üç alıntı kartı (1080×1350, 2× = 2160×2700 PNG). Görseller editörün tarayıcısında çizilir, sunucuya ek yazılım gerekmez; PNG olarak veya tek ZIP olarak indirilir, sunucuda saklanmaz.
 
-> **Durum:** iskelet hazır (ayarlar, kategori şablonları, izinler, güncelleme bildirimi). Görsel arayüzü adım adım ekleniyor; ayrıntı için [CHANGELOG](CHANGELOG.md).
+> **Durum:** stüdyo çalışıyor: yazı seçin (ya da formu doldurun), kapak ve alıntı kartlarını önizleyin, PNG olarak indirin. Şablon düzenleyici ve ZIP indirme sırada; ayrıntı için [CHANGELOG](CHANGELOG.md).
 
 ## Özellikler
 
+- **Stüdyo:** Bir yazı arayın; başlığı, yazarı, kategorisi, öne çıkan görseli ve alıntı önerileri otomatik dolar. Dilediğinizi değiştirin, en fazla üç spot seçin, önizleyin ve 2160×2700 PNG olarak indirin. Her şey tarayıcınızda çizilir; sunucuya hiçbir şey yüklenmez veya kaydedilmez.
+- **Spot önerileri:** Yazıdan birebir alınan 250–500 karakterlik pasajlar; eklenti metni asla yeniden yazmaz.
 - **Kategori şablonları:** Her yazı kategorisi için ayrı renk, kapak tonu, şerit etiketi ve ikon. Eklentiyle altı hazır kategori gelir (Yazmalar, Haber Yorum, Tercümeler, Forum, Söylemeler, Derlemeler); şablon düzenleyici yol haritasında.
 - **Ayarlar:** Marka metni, yazarsız yazılarda gösterilecek ad ve görsel üretebilen roller.
 - **İzinler:** Tek bir `smi_studio` yetkisi. Yöneticilerde her zaman vardır; diğer roller yalnızca ayarlarda işaretlenirse alır. Hiçbir rol değiştirilmez.
@@ -24,11 +26,14 @@ Bir yazıdan paylaşıma hazır sosyal medya görselleri üreten WordPress eklen
 1. [Son sürümden](https://github.com/kinefi/smi-studio/releases/latest) (**Assets** bölümü) `smi-studio-X.Y.Z.zip` dosyasını indirin ve **Eklentiler → Yeni Ekle → Eklenti Yükle** ile yükleyin.
 2. **SMI Studio** eklentisini etkinleştirin.
 3. **SMI Studio → Ayarlar** bölümünde marka metnini girin ve görsel üretebilecek rolleri seçin.
+4. Görselleri **SMI Studio** menüsünden ya da yazı listesindeki **Sosyal medya görselleri** bağlantısından üretin.
 
 ## Bilinmesi gerekenler
 
 - Eklentiyi silmek, ayarlardan açıkça istemedikçe ayarlarınızı silmez. Görseller sunucuda saklanmadığı için silinecek başka veri yoktur.
 - Spot (alıntı) önerileri her zaman yazıdan birebir alınır; eklenti metni asla yeniden yazmaz.
+- Kapak fotoğrafı kendi sitenizden gelmeli (ya da stüdyoda yüklenmeli): başka bir adresten sunulan fotoğrafı tarayıcı çizim için okuyamaz.
+- Büyük bir fotoğrafla kapak çizmek ilk seferde bir iki saniye sürer.
 
 ## Güncellemeler
 

@@ -26,3 +26,11 @@ check( 'Başka' === Settings::get()['brand_name'] && 'EL YAZMALARI' === Settings
 $config = Assets::config();
 check( 'Başka' === $config['brand'] && 6 === count( $config['categories'] ) && isset( $config['icons']['pen'] ), 'script config' );
 check( false !== json_encode( $config ), 'script config is JSON-safe' );
+
+$app = file_get_contents( dirname( __DIR__ ) . '/assets/js/app.js' );
+preg_match_all( "/\\bt\\( '([A-Za-z]+)'/", $app, $used );
+$missing = array_diff( array_unique( $used[1] ), array_keys( $config['i18n'] ) );
+check( count( $used[1] ) > 30 && array() === $missing, 'every text key used by app.js exists in the PHP strings' . ( $missing ? ': ' . implode( ', ', $missing ) : '' ) );
+$unused = array_filter( array_keys( $config['i18n'] ), static fn( $k ) => ! str_contains( $app, "'$k'" ) );
+check( array() === $unused, 'no unused text keys' . ( $unused ? ': ' . implode( ', ', $unused ) : '' ) );
+check( ! preg_match( '/innerHTML|insertAdjacentHTML|document\\.write/', $app ), 'app.js never writes HTML strings' );

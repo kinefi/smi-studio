@@ -4,10 +4,12 @@
 
 WordPress plugin that turns a post into ready-to-share social media images: a cover and up to three quote cards per post (1080×1350, exported at 2× = 2160×2700 PNG). Images are drawn in the editor's browser, so the server needs no extra software, and they are downloaded as PNG files or one ZIP; nothing is stored on the server.
 
-> **Status:** the skeleton is in place (settings, category templates, permissions, update notices). The image interface is being added step by step; see the [CHANGELOG](CHANGELOG.md).
+> **Status:** the studio works: pick a post (or fill in the form), preview the cover and quote cards, download PNGs. The template editor and ZIP download are next; see the [CHANGELOG](CHANGELOG.md).
 
 ## Features
 
+- **Studio:** search a post and its title, author, category, featured image and quote suggestions are filled in; adjust anything, pick up to three spots, preview, and download 2160×2700 PNG files. Everything is drawn in your browser; nothing is uploaded or stored on the server.
+- **Quote suggestions:** word-for-word passages of 250–500 characters taken from the post; the plugin never rewrites text.
 - **Category templates:** one template per post category with its own colour, cover tint, ribbon label and icon. Six ready-made categories (Yazmalar, Haber Yorum, Tercümeler, Forum, Söylemeler, Derlemeler) ship with the plugin; the template editor is on the roadmap.
 - **Settings:** brand text, fallback author name, and the roles that may generate images.
 - **Permissions:** a single `smi_studio` capability. Administrators always have it; other roles only when ticked in the settings. No role is changed.
@@ -24,11 +26,14 @@ WordPress plugin that turns a post into ready-to-share social media images: a co
 1. Download the `smi-studio-X.Y.Z.zip` file from the [latest release](https://github.com/kinefi/smi-studio/releases/latest) (under **Assets**) and upload it via **Plugins → Add New → Upload Plugin** in your WordPress admin dashboard.
 2. Activate **SMI Studio**.
 3. Open **SMI Studio → Ayarlar** to set the brand text and choose which roles may generate images.
+4. Open **SMI Studio**, or use **Social media images** in the Posts list, to make the images.
 
 ## Good to know
 
 - Deleting the plugin keeps your settings unless you switch on removal in the settings. Images are never stored on the server, so there is nothing else to remove.
 - Spot (quote) suggestions are always taken word for word from the post; the plugin never rewrites them.
+- The cover photo must come from your own site (or be uploaded in the studio): a photo served from another address cannot be read by the browser for drawing.
+- Drawing a cover with a large photo takes a second or two on first use.
 
 ## Updates
 
