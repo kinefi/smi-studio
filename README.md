@@ -4,7 +4,7 @@
 
 WordPress plugin that turns a post into ready-to-share social media images: a cover and up to three quote cards per post (1080×1350, exported at 2× = 2160×2700 PNG). Images are drawn in the editor's browser, so the server needs no extra software, and they are downloaded as PNG files or one ZIP; nothing is stored on the server.
 
-> **Status:** the studio works: pick a post (or fill in the form), preview the cover and quote cards, download PNGs. Each category template carries its own layout and text sizes. Text sizes can be set and elements dragged into place (behind a "Move elements" switch), icons come from the bundled Lucide library, and quote suggestions are ranked. Cover photos can be auto-fitted, zoomed and dragged; templates are edited, exported and imported under **Settings**; see the [CHANGELOG](CHANGELOG.md).
+> **Status:** the studio works: pick a post (or fill in the form), preview the cover and quote cards, download PNGs. Each category template carries its own layout, text sizes and cover look (darkening, colour tone, brightness, contrast, saturation). Text sizes can be set and elements dragged into place (behind a "Move elements" switch), icons come from the bundled Lucide library, and quote suggestions are ranked. Cover photos can be auto-fitted, zoomed and dragged; templates are edited, exported and imported under **Settings**; see the [CHANGELOG](CHANGELOG.md).
 
 ## Features
 

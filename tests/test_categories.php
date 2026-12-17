@@ -77,3 +77,8 @@ check( array( 'cover' => array( 'title' => array( 'x' => 13, 'y' => -800 ) ), 's
 check( $layout === Categories::sanitize_layout( json_encode( $layout ) ), 'layout survives a JSON round trip' );
 $row = Categories::sanitize( array( array( 'name' => 'L', 'color' => '#fff', 'accent' => '#000', 'layout' => json_encode( $layout ) ) ) )[0];
 check( $layout === $row['layout'] && array() === Categories::sanitize( array( array( 'name' => 'M', 'color' => '#fff', 'accent' => '#000' ) ) )[0]['layout'], 'rows carry their layout' );
+
+// Cover look in the layout: clamped, defaults dropped.
+$look = Categories::sanitize_layout( array( 'look' => array( 'dim' => 999, 'tone' => 100, 'brightness' => 90, 'contrast' => 106, 'saturate' => '120', 'x' => 5 ) ) );
+check( array( 'look' => array( 'dim' => 150, 'brightness' => 90, 'saturate' => 120 ) ) === $look, 'look is clamped and defaults dropped' );
+check( array() === Categories::sanitize_layout( array( 'look' => array( 'dim' => 100, 'contrast' => 106, 'saturate' => 96 ) ) ), 'a look at its defaults leaves no trace' );

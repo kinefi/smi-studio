@@ -4,7 +4,7 @@
 
 Bir yazıdan paylaşıma hazır sosyal medya görselleri üreten WordPress eklentisi: yazı başına bir kapak ve en fazla üç alıntı kartı (1080×1350, 2× = 2160×2700 PNG). Görseller editörün tarayıcısında çizilir, sunucuya ek yazılım gerekmez; PNG olarak veya tek ZIP olarak indirilir, sunucuda saklanmaz.
 
-> **Durum:** stüdyo çalışıyor: yazı seçin (ya da formu doldurun), kapak ve alıntı kartlarını önizleyin, PNG olarak indirin. Her kategori şablonu kendi yerleşimini ve yazı boyutlarını taşır. Yazı boyutu ayarlanır, başlık ve öğeler sürüklenerek taşınır, ikonlar Lucide kütüphanesinden seçilir, spot önerileri sıralanır. Kapak fotoğrafı otomatik yerleştirilir, yakınlaştırılır ve sürüklenerek kaydırılır; şablonlar **Ayarlar**'dan düzenlenir, dışa/içe aktarılır, tümü ZIP olarak indirilir; ayrıntı için [CHANGELOG](CHANGELOG.md).
+> **Durum:** stüdyo çalışıyor: yazı seçin (ya da formu doldurun), kapak ve alıntı kartlarını önizleyin, PNG olarak indirin. Her kategori şablonu kendi yerleşimini, yazı boyutlarını ve kapak görünümünü (karartma, renk tonu, parlaklık, kontrast, doygunluk) taşır. Yazı boyutu ayarlanır, başlık ve öğeler sürüklenerek taşınır, ikonlar Lucide kütüphanesinden seçilir, spot önerileri sıralanır. Kapak fotoğrafı otomatik yerleştirilir, yakınlaştırılır ve sürüklenerek kaydırılır; şablonlar **Ayarlar**'dan düzenlenir, dışa/içe aktarılır, tümü ZIP olarak indirilir; ayrıntı için [CHANGELOG](CHANGELOG.md).
 
 ## Özellikler
 

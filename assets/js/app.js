@@ -20,7 +20,7 @@
 
 	var state = {
 		catIdx: 0, title: '', author: cfg.byline || '', view: { fx: 0.5, fy: 0.5, zoom: 1, mode: 'cover' },
-		sizes: { title: 0, spots: [ 0, 0, 0 ] }, layout: { cover: {}, spots: [ {}, {}, {} ] }, logoVer: 0, boxes: {}, proxy: null, moveMode: false,
+		sizes: { title: 0, spots: [ 0, 0, 0 ] }, layout: { cover: {}, spots: [ {}, {}, {} ] }, logoVer: 0, boxes: {}, proxy: null, moveMode: false, look: {},
 		photo: null, photoName: '', logo: null, spots: [ '', '', '' ],
 		candidates: [], tab: 0, post: null
 	};
@@ -84,6 +84,18 @@
 	ui.dlOne = el( 'button', { type: 'button', 'class': 'button button-primary', text: t( 'downloadThis' ) } );
 	ui.dlAll = el( 'button', { type: 'button', 'class': 'button', text: t( 'downloadAll' ) } );
 
+	var LOOK_FIELDS = [ [ 'dim', 'lookDim', 0, 150 ], [ 'tone', 'lookTone', 0, 200 ], [ 'brightness', 'lookBrightness', 60, 140 ], [ 'contrast', 'lookContrast', 70, 150 ], [ 'saturate', 'lookSaturate', 50, 150 ] ];
+	ui.look = {};
+	ui.lookReset = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'lookReset' ) } );
+	var lookBox = el( 'details', { 'class': 'smi-look' }, [ el( 'summary', { text: t( 'lookHeading' ) } ) ] );
+	LOOK_FIELDS.forEach( function ( f ) {
+		var input = el( 'input', { type: 'range', min: String( f[ 2 ] ), max: String( f[ 3 ] ), step: '1' } );
+		var out = el( 'span', { 'class': 'smi-hint' } );
+		ui.look[ f[ 0 ] ] = { input: input, out: out };
+		lookBox.appendChild( el( 'label', { 'class': 'smi-look-row' }, [ el( 'span', { 'class': 'smi-label', text: t( f[ 1 ] ) } ), input, out ] ) );
+	} );
+	lookBox.appendChild( ui.lookReset );
+
 	var left = el( 'div', { 'class': 'smi-form' }, [
 		el( 'h2', { text: t( 'postHeading' ) } ),
 		field( t( 'searchLabel' ), ui.search ),
@@ -109,6 +121,7 @@
 	var right = el( 'div', { 'class': 'smi-preview' }, [
 		ui.tabs,
 		el( 'div', { 'class': 'smi-canvas-wrap' }, [ ui.canvas ] ),
+		lookBox,
 		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'textSize' ) } ), ui.sizeRange, ui.sizeLabel, ui.sizeAuto, el( 'label', { 'class': 'smi-move' }, [ ui.moveMode, ' ' + t( 'moveElements' ) ] ), ui.resetPos ] ),
 		ui.note,
 		el( 'div', { 'class': 'smi-actions' }, [ ui.dlOne, ui.dlAll ] )
@@ -123,6 +136,7 @@
 		input.addEventListener( 'change', function () {
 			state.catIdx = i;
 			schedule();
+			preparePhoto();
 		} );
 		ui.cats.appendChild( el( 'label', { 'class': 'smi-cat' }, [
 			input,
@@ -197,6 +211,11 @@
 
 	function effSize( tab ) {
 		return ownSize( tab ) || tplSize( tab );
+	}
+
+	/* Cover look: the template's values on top of the defaults, then this post's own changes. */
+	function effLook() {
+		return Object.assign( {}, R.LOOK_DEFAULTS, tplLayout().look || {}, state.look );
 	}
 
 	function activeIndices() {
@@ -324,7 +343,7 @@
 		requestAnimationFrame( function () {
 			frameBusy = false;
 			if ( state.photo ) {
-				prepared = R.preparePhoto( state.proxy || state.photo, state.view, true );
+				prepared = R.preparePhoto( state.proxy || state.photo, state.view, true, effLook() );
 				draw();
 			}
 		} );
@@ -333,6 +352,36 @@
 	ui.moveMode.addEventListener( 'change', function () {
 		state.moveMode = ui.moveMode.checked;
 		ui.canvas.style.cursor = '';
+	} );
+
+	/* Cover look sliders */
+	var lookTimer = 0;
+	function syncLookUi() {
+		var cur = effLook();
+		LOOK_FIELDS.forEach( function ( f ) {
+			var u = ui.look[ f[ 0 ] ];
+			if ( document.activeElement !== u.input ) {
+				u.input.value = String( cur[ f[ 0 ] ] );
+			}
+			u.out.textContent = cur[ f[ 0 ] ] + '%';
+		} );
+	}
+	LOOK_FIELDS.forEach( function ( f ) {
+		ui.look[ f[ 0 ] ].input.addEventListener( 'input', function () {
+			state.look[ f[ 0 ] ] = Number( ui.look[ f[ 0 ] ].input.value );
+			if ( f[ 0 ] === 'dim' || f[ 0 ] === 'tone' ) {
+				redrawSoon();
+				return;
+			}
+			quickPreview();
+			clearTimeout( lookTimer );
+			lookTimer = setTimeout( preparePhoto, 250 );
+		} );
+	} );
+	ui.lookReset.addEventListener( 'click', function () {
+		state.look = {};
+		redrawSoon();
+		preparePhoto();
 	} );
 
 	/* Text size and reset */
@@ -535,6 +584,7 @@
 			state.candidates = S.extractSpots( paragraphsOf( ( p.content && p.content.rendered ) || '' ) );
 			state.spots = [ '', '', '' ];
 			state.sizes = { title: 0, spots: [ 0, 0, 0 ] };
+			state.look = {};
 			state.layout = { cover: {}, spots: [ {}, {}, {} ] };
 			ui.title.value = state.title;
 			ui.author.value = state.author;
@@ -604,7 +654,7 @@
 		ui.photoInfo.textContent = t( 'preparing' );
 		return new Promise( function ( resolve ) {
 			setTimeout( function () {
-				var res = R.preparePhoto( state.photo, state.view );
+				var res = R.preparePhoto( state.photo, state.view, false, effLook() );
 				if ( token !== photoToken ) {
 					return resolve();
 				}
@@ -675,6 +725,7 @@
 			base.photo = prepared ? prepared.canvas : null;
 			base.offsets = effOffsets( 0 );
 			base.titleSize = effSize( 0 );
+			base.look = effLook();
 		} else {
 			var si = activeIndices()[ index - 1 ];
 			base.offsets = effOffsets( index );
@@ -699,7 +750,7 @@
 	var overlay = { key: '', canvas: document.createElement( 'canvas' ), res: null };
 
 	function drawCover() {
-		var key = JSON.stringify( [ state.catIdx, state.title, state.author, effSize( 0 ), effOffsets( 0 ), activeSpots().length, state.logoVer ] );
+		var key = JSON.stringify( [ state.catIdx, state.title, state.author, effSize( 0 ), effOffsets( 0 ), activeSpots().length, state.logoVer, effLook().dim, effLook().tone ] );
 		if ( overlay.key !== key ) {
 			var d = data( 'cover', 0, 1 + activeSpots().length );
 			d.layer = 'overlay';
@@ -746,6 +797,7 @@
 		var notes = [];
 		var res = state.tab === 0 ? drawCover() : drawInto( ui.canvas, state.tab, 1 );
 		state.boxes = ( res && res.boxes ) || {};
+		syncLookUi();
 		if ( res ) {
 			syncSizeUi( res );
 		}

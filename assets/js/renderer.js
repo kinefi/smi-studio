@@ -240,6 +240,25 @@
 		return 'rgba(' + p[ 0 ] + ',' + p[ 1 ] + ',' + p[ 2 ] + ',' + ( alphaOverride === undefined ? p[ 3 ] : alphaOverride ) + ')';
 	}
 
+	/** Cover look in percent: dim = strength of the dark gradients, tone = category colour tint, the rest is the photo. */
+	var LOOK_DEFAULTS = { dim: 100, tone: 100, brightness: 100, contrast: 106, saturate: 96 };
+
+	function normLook( look ) {
+		var out = {};
+		Object.keys( LOOK_DEFAULTS ).forEach( function ( k ) {
+			var v = look && Number( look[ k ] );
+			out[ k ] = v >= 0 && v <= 300 ? v : LOOK_DEFAULTS[ k ];
+		} );
+		return out;
+	}
+
+	/** Multiplies the alpha of an rgba() colour (capped at 1). */
+	function fade( color, k ) {
+		return String( color ).replace( /^rgba\(([^)]*),\s*([\d.]+)\)$/, function ( m, rgb, a ) {
+			return 'rgba(' + rgb + ',' + Math.min( 1, Number( a ) * k ).toFixed(3) + ')';
+		} );
+	}
+
 	function gradient( ctx, fromBottom, stops ) {
 		var g = fromBottom ? ctx.createLinearGradient( 0, H, 0, 0 ) : ctx.createLinearGradient( 0, 0, 0, H );
 		stops.forEach( function ( s ) {
@@ -270,11 +289,14 @@
 				ctx.drawImage( d.photo, 0, 0, W, H );
 			}
 		}
-		ctx.fillStyle = gradient( ctx, false, [ [ 0, 'rgba(10,10,10,0.56)' ], [ 0.16, 'rgba(10,10,10,0.20)' ], [ 0.32, 'rgba(10,10,10,0)' ] ] );
+		var look = normLook( d.look );
+		var dimK = look.dim / 100;
+		var toneK = look.tone / 100;
+		ctx.fillStyle = gradient( ctx, false, [ [ 0, fade( 'rgba(10,10,10,0.56)', dimK ) ], [ 0.16, fade( 'rgba(10,10,10,0.20)', dimK ) ], [ 0.32, 'rgba(10,10,10,0)' ] ] );
 		ctx.fillRect( 0, 0, W, H );
-		ctx.fillStyle = gradient( ctx, true, [ [ 0, 'rgba(8,8,8,0.96)' ], [ 0.24, 'rgba(8,8,8,0.86)' ], [ 0.40, 'rgba(8,8,8,0.42)' ], [ 0.56, 'rgba(8,8,8,0.06)' ], [ 0.68, 'rgba(8,8,8,0)' ] ] );
+		ctx.fillStyle = gradient( ctx, true, [ [ 0, fade( 'rgba(8,8,8,0.96)', dimK ) ], [ 0.24, fade( 'rgba(8,8,8,0.86)', dimK ) ], [ 0.40, fade( 'rgba(8,8,8,0.42)', dimK ) ], [ 0.56, fade( 'rgba(8,8,8,0.06)', dimK ) ], [ 0.68, 'rgba(8,8,8,0)' ] ] );
 		ctx.fillRect( 0, 0, W, H );
-		ctx.fillStyle = gradient( ctx, true, [ [ 0, rgba( cat.tint ) ], [ 0.42, rgba( cat.tint, 0 ) ] ] );
+		ctx.fillStyle = gradient( ctx, true, [ [ 0, fade( rgba( cat.tint ), toneK ) ], [ 0.42, rgba( cat.tint, 0 ) ] ] );
 		ctx.fillRect( 0, 0, W, H );
 
 		fillBox( ctx, 0, 0, 16, H, cat.color );
@@ -600,7 +622,8 @@
 	}
 
 	/** Unsharp mask (when enlarging), then the cover's contrast(1.06) saturate(0.96) look. */
-	function finishPixels( data, w, h, sharpen ) {
+	function finishPixels( data, w, h, sharpen, look ) {
+		var lk = normLook( look );
 		var n = w * h;
 		var p;
 		var c;
@@ -620,13 +643,15 @@
 				}
 			}
 		}
-		var s = 0.96;
+		var s = lk.saturate / 100;
+		var bk = lk.brightness / 100;
+		var ck = lk.contrast / 100;
 		var m = [ 0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s, 0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s, 0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s ];
 		for ( p = 0; p < n; p++ ) {
 			var i4 = p * 4;
-			var r = clamp255( ( data[ i4 ] / 255 - 0.5 ) * 1.06 * 255 + 127.5 );
-			var g = clamp255( ( data[ i4 + 1 ] / 255 - 0.5 ) * 1.06 * 255 + 127.5 );
-			var b = clamp255( ( data[ i4 + 2 ] / 255 - 0.5 ) * 1.06 * 255 + 127.5 );
+			var r = clamp255( ( data[ i4 ] * bk / 255 - 0.5 ) * ck * 255 + 127.5 );
+			var g = clamp255( ( data[ i4 + 1 ] * bk / 255 - 0.5 ) * ck * 255 + 127.5 );
+			var b = clamp255( ( data[ i4 + 2 ] * bk / 255 - 0.5 ) * ck * 255 + 127.5 );
 			data[ i4 ] = clamp255( m[ 0 ] * r + m[ 1 ] * g + m[ 2 ] * b );
 			data[ i4 + 1 ] = clamp255( m[ 3 ] * r + m[ 4 ] * g + m[ 5 ] * b );
 			data[ i4 + 2 ] = clamp255( m[ 6 ] * r + m[ 7 ] * g + m[ 8 ] * b );
@@ -737,7 +762,7 @@
 	 * Cover photo for the card, as a canvas (2160x2700, or 540x675 for quick previews while dragging).
 	 * "cover" fills the frame with a 4:5 crop; "contain" shows the whole photo over a blurred copy of itself.
 	 */
-	function preparePhoto( img, view, quick ) {
+	function preparePhoto( img, view, quick, look ) {
 		var v = normView( view );
 		var sw = img.naturalWidth || img.width;
 		var sh = img.naturalHeight || img.height;
@@ -750,6 +775,10 @@
 		var x = c.getContext( '2d', { willReadFrequently: true } );
 		x.imageSmoothingEnabled = true;
 		x.imageSmoothingQuality = 'high';
+		var lk = normLook( look );
+		if ( quick && 'filter' in x ) {
+			x.filter = 'brightness(' + lk.brightness + '%) contrast(' + lk.contrast + '%) saturate(' + lk.saturate + '%)';
+		}
 		var info = { srcWidth: sw, srcHeight: sh, mode: v.mode };
 		var upscale;
 
@@ -785,7 +814,7 @@
 
 		if ( ! quick ) {
 			var px = x.getImageData( 0, 0, cw, ch );
-			finishPixels( px.data, cw, ch, upscale > 1.15 );
+			finishPixels( px.data, cw, ch, upscale > 1.15, lk );
 			x.putImageData( px, 0, 0 );
 		}
 		info.canvas = c;
@@ -820,7 +849,7 @@
 
 	return {
 		W: W, H: H, SCALE: SCALE, PRESETS: PRESETS,
-		normalize: normalize, pieces: pieces, wrapLines: wrapLines, fitText: fitText, cropRect: cropRect, normView: normView,
+		normalize: normalize, pieces: pieces, wrapLines: wrapLines, fitText: fitText, cropRect: cropRect, normView: normView, normLook: normLook, LOOK_DEFAULTS: LOOK_DEFAULTS,
 		bestWindow: bestWindow, autoFocus: autoFocus,
 		renderCover: renderCover, composeCover: composeCover, renderSpot: renderSpot, preparePhoto: preparePhoto,
 		ensureFonts: ensureFonts, loadImage: loadImage

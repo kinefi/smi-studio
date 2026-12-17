@@ -91,6 +91,10 @@ msgstr "You are not allowed to access this page."
 msgid "Dosya okunamadı. Dışa aktardığınız bir şablon dosyası seçin."
 msgstr "The file could not be read. Choose a template file you exported."
 
+#: includes/Assets.php
+msgid "Doygunluk"
+msgstr "Saturation"
+
 #: includes/AdminMenu.php
 msgid "Eklenti silinirken"
 msgstr "When the plugin is deleted"
@@ -131,6 +135,14 @@ msgstr "The studio needs JavaScript."
 msgid "Görsel üretebilen roller"
 msgstr "Roles that can generate images"
 
+#: includes/Assets.php
+msgid "Görünüm (karartma, renk tonu, fotoğraf)"
+msgstr "Look (darkening, colour tone, photo)"
+
+#: includes/Assets.php
+msgid "Görünümü şablona döndür"
+msgstr "Reset look to template"
+
 #: includes/Updater.php
 msgid "Güncellemeyi şimdi denetle"
 msgstr "Check for updates now"
@@ -168,6 +180,10 @@ msgid "Kapağın sağ üst köşesine eklenir. Sitenizin kendi ortam kütüphane
 msgstr "Added to the top right corner of the cover. Choose it from your site's media library."
 
 #: includes/Assets.php
+msgid "Karartma"
+msgstr "Darkening"
+
+#: includes/Assets.php
 msgid "Kategori"
 msgstr "Category"
 
@@ -178,6 +194,10 @@ msgstr "Add category"
 #: includes/AdminMenu.php
 msgid "Kategori şablonları"
 msgstr "Category templates"
+
+#: includes/Assets.php
+msgid "Kontrast"
+msgstr "Contrast"
 
 #: includes/Assets.php
 msgid "Konumları sıfırla"
@@ -227,9 +247,17 @@ msgstr "Center"
 msgid "Otomatik"
 msgstr "Auto"
 
+#: includes/Assets.php
+msgid "Parlaklık"
+msgstr "Brightness"
+
 #: includes/AdminMenu.php
 msgid "Renk"
 msgstr "Colour"
+
+#: includes/Assets.php
+msgid "Renk tonu"
+msgstr "Colour tone"
 
 #: includes/AdminMenu.php
 msgid "SMI Studio"

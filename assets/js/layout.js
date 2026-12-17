@@ -60,6 +60,8 @@
 		return c;
 	}
 
+	var LOOK = [ [ 'dim', 'lookDim', 0, 150 ], [ 'tone', 'lookTone', 0, 200 ], [ 'brightness', 'lookBrightness', 60, 140 ], [ 'contrast', 'lookContrast', 70, 150 ], [ 'saturate', 'lookSaturate', 50, 150 ] ];
+
 	function clean( layout ) {
 		var out = { cover: {}, spot: {} };
 		[ [ 'cover', [ 'title', 'badge', 'brand', 'meta' ] ], [ 'spot', [ 'text' ] ] ].forEach( function ( g ) {
@@ -69,6 +71,13 @@
 					out[ g[ 0 ] ][ k ] = { x: Math.round( p.x || 0 ), y: Math.round( p.y || 0 ) };
 				}
 			} );
+		} );
+		LOOK.forEach( function ( f ) {
+			var v = layout.look && Number( layout.look[ f[ 0 ] ] );
+			if ( v >= f[ 2 ] && v <= f[ 3 ] && Math.round( v ) !== R.LOOK_DEFAULTS[ f[ 0 ] ] ) {
+				out.look = out.look || {};
+				out.look[ f[ 0 ] ] = Math.round( v );
+			}
 		} );
 		if ( layout.titleSize > 0 ) {
 			out.titleSize = Math.round( layout.titleSize );
@@ -104,6 +113,26 @@
 		var cancel = el( 'button', 'button', t( 'cancel' ) );
 		auto.type = reset.type = save.type = cancel.type = 'button';
 
+		var lookBox = el( 'div', 'smi-look' );
+		var lookInputs = {};
+		LOOK.forEach( function ( f ) {
+			var row = el( 'label', 'smi-look-row' );
+			var input = el( 'input' );
+			input.type = 'range';
+			input.min = String( f[ 2 ] );
+			input.max = String( f[ 3 ] );
+			var out = el( 'span', 'smi-hint' );
+			lookInputs[ f[ 0 ] ] = { input: input, out: out };
+			[ el( 'span', 'smi-label', t( f[ 1 ] ) ), input, out ].forEach( function ( n ) {
+				row.appendChild( n );
+			} );
+			lookBox.appendChild( row );
+			input.addEventListener( 'input', function () {
+				layout.look = layout.look || {};
+				layout.look[ f[ 0 ] ] = Number( input.value );
+				redraw();
+			} );
+		} );
 		var bar = el( 'div', 'smi-sizebar' );
 		[ el( 'span', 'smi-label', t( 'textSize' ) ), range, rangeLabel, auto, reset ].forEach( function ( n ) {
 			bar.appendChild( n );
@@ -117,7 +146,7 @@
 		var box = el( 'div', 'smi-picker-box smi-layout-box' );
 		box.setAttribute( 'role', 'dialog' );
 		box.setAttribute( 'aria-label', t( 'editLayout' ) );
-		[ el( 'p', 'smi-hint', t( 'layoutHint' ) ), tabs, canvas, bar, foot ].forEach( function ( n ) {
+		[ el( 'p', 'smi-hint', t( 'layoutHint' ) ), tabs, canvas, bar, lookBox, foot ].forEach( function ( n ) {
 			box.appendChild( n );
 		} );
 		var overlay = el( 'div', 'smi-picker' );
@@ -138,7 +167,7 @@
 
 		var logo = null;
 		var mask = null;
-		var photo = samplePhoto( cat.color );
+		var basePhoto = samplePhoto( cat.color );
 
 		function common() {
 			return { category: category, icons: cfg.icons, brand: cfg.brand, author: cfg.byline || cfg.brand, logo: logo, scale: 1, total: 3 };
@@ -149,7 +178,8 @@
 			var res;
 			if ( tab === 0 ) {
 				d.title = SAMPLE_TITLE;
-				d.photo = photo;
+				d.photo = R.preparePhoto( basePhoto, { fx: 0.5, fy: 0.5 }, true, layout.look ).canvas;
+				d.look = layout.look;
 				d.page = 1;
 				d.offsets = layout.cover;
 				d.titleSize = layout.titleSize || 0;
@@ -164,6 +194,12 @@
 				res = R.renderSpot( canvas, d );
 			}
 			boxes = res.boxes || {};
+			lookBox.hidden = tab !== 0;
+			var lk = R.normLook( layout.look );
+			LOOK.forEach( function ( f ) {
+				lookInputs[ f[ 0 ] ].input.value = String( lk[ f[ 0 ] ] );
+				lookInputs[ f[ 0 ] ].out.textContent = lk[ f[ 0 ] ] + '%';
+			} );
 			var own = tab === 0 ? layout.titleSize : layout.textSize;
 			var shown = Math.round( tab === 0 ? res.titleSize : res.textSize );
 			range.min = tab === 0 ? '28' : '20';
@@ -260,6 +296,7 @@
 		reset.addEventListener( 'click', function () {
 			if ( tab === 0 ) {
 				layout.cover = {};
+				delete layout.look;
 			} else {
 				layout.spot = {};
 			}

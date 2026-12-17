@@ -91,6 +91,10 @@ msgstr ""
 msgid "Dosya okunamadı. Dışa aktardığınız bir şablon dosyası seçin."
 msgstr ""
 
+#: includes/Assets.php
+msgid "Doygunluk"
+msgstr ""
+
 #: includes/AdminMenu.php
 msgid "Eklenti silinirken"
 msgstr ""
@@ -131,6 +135,14 @@ msgstr ""
 msgid "Görsel üretebilen roller"
 msgstr ""
 
+#: includes/Assets.php
+msgid "Görünüm (karartma, renk tonu, fotoğraf)"
+msgstr ""
+
+#: includes/Assets.php
+msgid "Görünümü şablona döndür"
+msgstr ""
+
 #: includes/Updater.php
 msgid "Güncellemeyi şimdi denetle"
 msgstr ""
@@ -168,6 +180,10 @@ msgid "Kapağın sağ üst köşesine eklenir. Sitenizin kendi ortam kütüphane
 msgstr ""
 
 #: includes/Assets.php
+msgid "Karartma"
+msgstr ""
+
+#: includes/Assets.php
 msgid "Kategori"
 msgstr ""
 
@@ -177,6 +193,10 @@ msgstr ""
 
 #: includes/AdminMenu.php
 msgid "Kategori şablonları"
+msgstr ""
+
+#: includes/Assets.php
+msgid "Kontrast"
 msgstr ""
 
 #: includes/Assets.php
@@ -227,8 +247,16 @@ msgstr ""
 msgid "Otomatik"
 msgstr ""
 
+#: includes/Assets.php
+msgid "Parlaklık"
+msgstr ""
+
 #: includes/AdminMenu.php
 msgid "Renk"
+msgstr ""
+
+#: includes/Assets.php
+msgid "Renk tonu"
 msgstr ""
 
 #: includes/AdminMenu.php

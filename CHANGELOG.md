@@ -3,6 +3,15 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-17
+
+### Added
+- **Cover look settings**, in the category templates (Edit layout → Cover) and, for one post, in the studio (**Look**): *Darkening* (strength of the dark gradients over the photo), *Colour tone* (the category colour at the bottom), and the photo's *Brightness*, *Contrast* and *Saturation*. The defaults reproduce the previous look exactly (100 %, 100 %, 100 %, 106 %, 96 %); only values that differ are stored.
+- **Reset look to template** in the studio.
+
+### Changed
+- Template layouts may now carry a `look` object; it is validated on save (each value limited to a sensible range) and included in the template export/import.
+
 ## [1.5.0] - 2026-12-17
 
 ### Added

@@ -204,7 +204,7 @@
 					icon: field( row, 'icon' ).value,
 					layout: layoutOf( row )
 				}, function ( layout ) {
-					var has = Object.keys( layout.cover ).length || Object.keys( layout.spot ).length || layout.titleSize || layout.textSize;
+					var has = Object.keys( layout.cover ).length || Object.keys( layout.spot ).length || layout.titleSize || layout.textSize || layout.look;
 					field( row, 'layout' ).value = has ? JSON.stringify( layout ) : '';
 					layoutState( row );
 				} );

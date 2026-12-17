@@ -17,6 +17,15 @@ final readonly class Categories {
 	public const MAX        = 24;
 	public const MAX_OFFSET = 800;
 
+	/** Cover look in percent: key => [ default, min, max ]. dim = dark gradients, tone = colour tint, the rest is the photo. */
+	public const LOOK = [
+		'dim'        => [ 100, 0, 150 ],
+		'tone'       => [ 100, 0, 200 ],
+		'brightness' => [ 100, 60, 140 ],
+		'contrast'   => [ 106, 70, 150 ],
+		'saturate'   => [ 96, 50, 150 ],
+	];
+
 	/** Icon drawing data on a 24x24 grid (stroke only): key => [ stroke width, SVG path strings ]. */
 	public const ICONS = [
 		'pen'        => [
@@ -225,7 +234,7 @@ final readonly class Categories {
 
 	/**
 	 * The template's layout: where the movable elements sit (offsets in design units from their standard place)
-	 * and the starting text sizes. Only values that differ from the standard are kept, so an untouched template
+	 * and the starting text sizes and cover look. Only values that differ from the standard are kept, so an untouched template
 	 * has an empty layout. Accepts an array or a JSON string (the settings form posts a string).
 	 *
 	 * @param mixed $input Raw layout.
@@ -261,6 +270,15 @@ final readonly class Categories {
 		}
 		if ( $text >= 20 && $text <= 64 ) {
 			$out['textSize'] = $text;
+		}
+
+		foreach ( self::LOOK as $key => [ $default, $min, $max ] ) {
+			if ( isset( $input['look'][ $key ] ) && is_numeric( $input['look'][ $key ] ) ) {
+				$value = max( $min, min( $max, (int) round( (float) $input['look'][ $key ] ) ) );
+				if ( $value !== $default ) {
+					$out['look'][ $key ] = $value;
+				}
+			}
 		}
 
 		return $out;

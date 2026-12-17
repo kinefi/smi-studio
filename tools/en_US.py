@@ -113,4 +113,11 @@ T = {
     'Yerleşim': 'Layout',
     'Özel yerleşim': 'Custom layout',
     'Başlığı, rozeti, markayı, yazar satırını (kapakta) ve alıntı metnini (kartta) sürükleyin. Yaptığınız yerleşim, bu kategorideki yazıların başlangıç noktası olur; stüdyoda her yazı için ayrıca değiştirilebilir.': 'Drag the title, badge, brand and author row (cover) and the quote text (card). The layout you set is the starting point for posts in this category; it can still be changed per post in the studio.',
+    'Görünüm (karartma, renk tonu, fotoğraf)': 'Look (darkening, colour tone, photo)',
+    'Karartma': 'Darkening',
+    'Renk tonu': 'Colour tone',
+    'Parlaklık': 'Brightness',
+    'Kontrast': 'Contrast',
+    'Doygunluk': 'Saturation',
+    'Görünümü şablona döndür': 'Reset look to template',
 }

@@ -53,3 +53,8 @@
 .smi-sizebar input[type=range] { flex: 1 1 140px; max-width: 240px; }
 .smi-layout-box { overflow-y: auto; width: min(560px, 94vw); }
 .smi-layout-box .smi-canvas { width: min(100%, calc(58vh * 0.8)); margin: 0 auto; }
+.smi-look { margin-top: 10px; }
+.smi-look-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.smi-look-row .smi-label { flex: 0 0 90px; }
+.smi-look-row input[type=range] { flex: 1 1 140px; max-width: 240px; }
+.smi-look summary { cursor: pointer; font-weight: 600; }

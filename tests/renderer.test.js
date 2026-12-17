@@ -102,4 +102,11 @@ test( 'matchCategory maps post categories to template categories', () => {
 	assert.equal( S.matchCategory( [], cats ), 0 );
 } );
 
+
+test( 'normLook fills in the defaults', () => {
+	assert.deepEqual( R.normLook( {} ), R.LOOK_DEFAULTS );
+	assert.equal( R.normLook( { dim: 50 } ).dim, 50 );
+	assert.equal( R.normLook( { dim: 'x' } ).dim, 100 );
+} );
+
 console.log( count + ' renderer tests passed.' );
