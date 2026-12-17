@@ -368,11 +368,15 @@ msgid "Öne çıkan görsel okunamadı (başka bir adresten sunuluyor olabilir).
 msgstr ""
 
 #: includes/Assets.php
-msgid "Önizlemede fotoğrafı sürükleyerek kaydırın; başlık, rozet, marka, yazar satırı ve alıntı metnini sürükleyerek taşıyın."
+msgid "Önizlemede fotoğrafı sürükleyerek kaydırın. Başlık, rozet, marka, yazar satırı ve alıntı metnini taşımak için “Öğeleri taşı”yı açın."
 msgstr ""
 
 #: includes/Assets.php
 msgid "Özel"
+msgstr ""
+
+#: includes/Assets.php
+msgid "Öğeleri taşı"
 msgstr ""
 
 #: includes/Assets.php

@@ -368,12 +368,16 @@ msgid "Öne çıkan görsel okunamadı (başka bir adresten sunuluyor olabilir).
 msgstr "The featured image could not be read (it may be served from another address). Upload the photo by hand."
 
 #: includes/Assets.php
-msgid "Önizlemede fotoğrafı sürükleyerek kaydırın; başlık, rozet, marka, yazar satırı ve alıntı metnini sürükleyerek taşıyın."
-msgstr "Drag the preview to move the photo; drag the title, badge, brand, author row or quote text to move them."
+msgid "Önizlemede fotoğrafı sürükleyerek kaydırın. Başlık, rozet, marka, yazar satırı ve alıntı metnini taşımak için “Öğeleri taşı”yı açın."
+msgstr "Drag the preview to move the photo. Turn on “Move elements” to move the title, badge, brand, author row or quote text."
 
 #: includes/Assets.php
 msgid "Özel"
 msgstr "Private"
+
+#: includes/Assets.php
+msgid "Öğeleri taşı"
+msgstr "Move elements"
 
 #: includes/Assets.php
 msgid "Üst"

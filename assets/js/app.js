@@ -20,7 +20,7 @@
 
 	var state = {
 		catIdx: 0, title: '', author: cfg.byline || '', view: { fx: 0.5, fy: 0.5, zoom: 1, mode: 'cover' },
-		sizes: { title: 0, spots: [ 0, 0, 0 ] }, layout: { cover: {}, spots: [ {}, {}, {} ] }, logoVer: 0, boxes: {}, proxy: null,
+		sizes: { title: 0, spots: [ 0, 0, 0 ] }, layout: { cover: {}, spots: [ {}, {}, {} ] }, logoVer: 0, boxes: {}, proxy: null, moveMode: false,
 		photo: null, photoName: '', logo: null, spots: [ '', '', '' ],
 		candidates: [], tab: 0, post: null
 	};
@@ -79,6 +79,7 @@
 	ui.sizeRange = el( 'input', { type: 'range', min: '28', max: '96', step: '1', value: '40' } );
 	ui.sizeLabel = el( 'span', { 'class': 'smi-hint' } );
 	ui.sizeAuto = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'focusAuto' ) } );
+	ui.moveMode = el( 'input', { type: 'checkbox' } );
 	ui.resetPos = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'resetPos' ) } );
 	ui.dlOne = el( 'button', { type: 'button', 'class': 'button button-primary', text: t( 'downloadThis' ) } );
 	ui.dlAll = el( 'button', { type: 'button', 'class': 'button', text: t( 'downloadAll' ) } );
@@ -108,7 +109,7 @@
 	var right = el( 'div', { 'class': 'smi-preview' }, [
 		ui.tabs,
 		el( 'div', { 'class': 'smi-canvas-wrap' }, [ ui.canvas ] ),
-		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'textSize' ) } ), ui.sizeRange, ui.sizeLabel, ui.sizeAuto, ui.resetPos ] ),
+		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'textSize' ) } ), ui.sizeRange, ui.sizeLabel, ui.sizeAuto, el( 'label', { 'class': 'smi-move' }, [ ui.moveMode, ' ' + t( 'moveElements' ) ] ), ui.resetPos ] ),
 		ui.note,
 		el( 'div', { 'class': 'smi-actions' }, [ ui.dlOne, ui.dlAll ] )
 	] );
@@ -194,6 +195,9 @@
 	}
 
 	function hitElement( p ) {
+		if ( ! state.moveMode ) {
+			return null;
+		}
 		var keys = state.tab === 0 ? COVER_ELEMENTS : [ 'text' ];
 		for ( var i = 0; i < keys.length; i++ ) {
 			var b = state.boxes && state.boxes[ keys[ i ] ];
@@ -301,6 +305,11 @@
 			}
 		} );
 	}
+
+	ui.moveMode.addEventListener( 'change', function () {
+		state.moveMode = ui.moveMode.checked;
+		ui.canvas.style.cursor = '';
+	} );
 
 	/* Text size and reset */
 	ui.sizeRange.addEventListener( 'input', function () {

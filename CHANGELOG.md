@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-17
+
+### Changed
+- Elements on the preview are locked by default, so dragging the photo can no longer move the title by accident. Tick **Move elements** under the preview to drag the title, badge, brand, author row or quote text; the checkbox resets when the page is reloaded.
+
 ## [1.4.0] - 2026-12-17
 
 ### Added
