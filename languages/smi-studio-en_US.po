@@ -4,6 +4,10 @@ msgstr ""
 "Language: en_US\n"
 
 #: includes/Assets.php
+msgid "#%d numaralı yazıyı aç"
+msgstr "Open post #%d"
+
+#: includes/Assets.php
 msgid "%d karakter"
 msgstr "%d characters"
 
@@ -23,6 +27,14 @@ msgstr "3. Cover photo"
 msgid "4. Alıntı kartları (spot)"
 msgstr "4. Quote cards (spots)"
 
+#: includes/AdminMenu.php
+msgid "Ad"
+msgstr "Name"
+
+#: includes/AdminMenu.php
+msgid "Adı, rengi ya da kısa adı geçersiz (ya da tekrar eden) kategori satırları atlandı."
+msgstr "Category rows with an invalid (or duplicate) name or colour were skipped."
+
 #: includes/Assets.php
 msgid "Alt"
 msgstr "Bottom"
@@ -38,6 +50,10 @@ msgstr "Settings"
 #: includes/AdminMenu.php
 msgid "Ayarları ve şablonları da sil"
 msgstr "Also delete the settings and templates"
+
+#: includes/AdminMenu.php
+msgid "Aşağı taşı"
+msgstr "Move down"
 
 #: includes/Assets.php
 msgid "Başlık"
@@ -55,13 +71,33 @@ msgstr "Download this image (PNG)"
 msgid "Bu işlem için yetkiniz yok."
 msgstr "You are not allowed to do this."
 
+#: includes/Assets.php
+msgid "Bu logoyu kullan"
+msgstr "Use this logo"
+
 #: includes/AdminMenu.php
 msgid "Bu sayfaya erişim izniniz yok."
 msgstr "You are not allowed to access this page."
 
+#: includes/Categories.php
+msgid "Dolma kalem"
+msgstr "Fountain pen"
+
+#: includes/Assets.php
+msgid "Dosya okunamadı. Dışa aktardığınız bir şablon dosyası seçin."
+msgstr "The file could not be read. Choose a template file you exported."
+
+#: includes/Categories.php
+msgid "Dünya"
+msgstr "Globe"
+
 #: includes/AdminMenu.php
 msgid "Eklenti silinirken"
 msgstr "When the plugin is deleted"
+
+#: includes/Assets.php
+msgid "En fazla %d kategori eklenebilir."
+msgstr "You can add at most %d categories."
 
 #: includes/Assets.php
 msgid "Fotoğraf açılamadı."
@@ -74,6 +110,18 @@ msgstr "Preparing the photo…"
 #: includes/Assets.php
 msgid "Fotoğraf yükle"
 msgstr "Upload a photo"
+
+#: includes/Assets.php
+msgid "Fotoğrafı kaydırmak için kapak önizlemesini fare veya parmakla sürükleyin."
+msgstr "Drag the cover preview with the mouse or your finger to move the photo."
+
+#: includes/Categories.php
+msgid "Gazete"
+msgstr "Newspaper"
+
+#: includes/AdminMenu.php includes/Categories.php
+msgid "Genel"
+msgstr "General"
 
 #: includes/Updater.php
 msgid "GitHub'a ulaşılamadı. Biraz sonra tekrar deneyin."
@@ -96,8 +144,12 @@ msgid "Güncellemeyi şimdi denetle"
 msgstr "Check for updates now"
 
 #: includes/Assets.php
-msgid "Hepsini indir"
-msgstr "Download all"
+msgid "Hepsini indir (ZIP)"
+msgstr "Download all (ZIP)"
+
+#: includes/AdminMenu.php
+msgid "Her şablon, adı aynı olan yazı kategorisi için kullanılır. Eşleşme yoksa ilk şablon kullanılır. Kaydedince rengi ve ikonu değiştirebilir, sıralamayı belirleyebilirsiniz."
+msgstr "Each template is used for the post category with the same name. If none matches, the first template is used. You can change colours and icons and reorder the rows."
 
 #: includes/Assets.php
 msgid "Kapak"
@@ -108,16 +160,36 @@ msgid "Kapak için bir fotoğraf seçin."
 msgstr "Choose a photo for the cover."
 
 #: includes/AdminMenu.php
-msgid "Kapağın sağ üst köşesinde görünür. Boş bırakırsanız hiçbir şey yazılmaz."
-msgstr "Shown in the top right corner of the cover. Leave it empty to show nothing."
+msgid "Kapağın sağ üst köşesinde görünür. Varsayılan olarak sitenin adı kullanılır. Boş bırakırsanız hiçbir şey yazılmaz."
+msgstr "Shown in the top right corner of the cover. The site name is used by default. Leave it empty to show nothing."
 
 #: includes/Assets.php
-msgid "Kapağın sağ üst köşesine eklenir. Yalnızca bu oturumda kullanılır."
-msgstr "Added to the top right corner of the cover. Used for this session only."
+msgid "Kapağın sağ üst köşesine eklenir. Boş bırakırsanız ayarlardaki logo kullanılır; buradan seçtiğiniz yalnızca bu oturumda geçerlidir."
+msgstr "Added to the top right corner of the cover. If left empty, the logo from the settings is used; one chosen here applies to this session only."
+
+#: includes/AdminMenu.php
+msgid "Kapağın sağ üst köşesine eklenir. Sitenizin kendi ortam kütüphanesinden seçin."
+msgstr "Added to the top right corner of the cover. Choose it from your site's media library."
 
 #: includes/Assets.php
 msgid "Kategori"
 msgstr "Category"
+
+#: includes/AdminMenu.php
+msgid "Kategori ekle"
+msgstr "Add category"
+
+#: includes/AdminMenu.php
+msgid "Kategori şablonları"
+msgstr "Category templates"
+
+#: includes/Categories.php
+msgid "Katmanlar"
+msgstr "Layers"
+
+#: includes/Categories.php
+msgid "Konuşma"
+msgstr "Speech"
 
 #: includes/Assets.php
 msgid "Kullan"
@@ -127,9 +199,21 @@ msgstr "Use"
 msgid "Kurulu sürüm %s güncel."
 msgstr "Installed version %s is up to date."
 
+#: includes/AdminMenu.php
+msgid "Logo"
+msgstr "Logo"
+
 #: includes/Assets.php
 msgid "Logo (isteğe bağlı)"
 msgstr "Logo (optional)"
+
+#: includes/AdminMenu.php includes/Assets.php
+msgid "Logo seç"
+msgstr "Choose logo"
+
+#: includes/AdminMenu.php
+msgid "Logoyu kaldır"
+msgstr "Remove logo"
 
 #: includes/AdminMenu.php
 msgid "Marka metni"
@@ -147,6 +231,14 @@ msgstr "Focus point"
 msgid "Orta"
 msgstr "Center"
 
+#: includes/Assets.php
+msgid "Otomatik"
+msgstr "Auto"
+
+#: includes/AdminMenu.php
+msgid "Renk"
+msgstr "Colour"
+
 #: includes/AdminMenu.php
 msgid "SMI Studio"
 msgstr "SMI Studio"
@@ -158,6 +250,18 @@ msgstr "SMI Studio Settings"
 #: includes/Assets.php
 msgid "Sağ"
 msgstr "Right"
+
+#: includes/AdminMenu.php
+msgid "Sil"
+msgstr "Delete"
+
+#: includes/AdminMenu.php
+msgid "Sitemin kategorilerinden oluştur"
+msgstr "Create from my site's categories"
+
+#: includes/Assets.php
+msgid "Sitenizin kategorilerinden şablonlar oluşturuldu. Kaydetmeyi unutmayın."
+msgstr "Templates were created from your site categories. Remember to save."
 
 #: includes/Assets.php
 msgid "Sol"
@@ -182,6 +286,22 @@ msgstr "Text of spot %d"
 #: includes/Assets.php
 msgid "Spotlar yazıdan birebir alınmalıdır. En iyi sonuç için 250–500 karakter. En fazla 3 spot."
 msgstr "Spots must be taken word for word from the post. 250–500 characters work best. At most 3 spots."
+
+#: includes/Assets.php
+msgid "Sığdır"
+msgstr "Fit"
+
+#: includes/Assets.php
+msgid "Taslak"
+msgstr "Draft"
+
+#: includes/AdminMenu.php
+msgid "Vurgu"
+msgstr "Accent"
+
+#: includes/Assets.php
+msgid "Yakınlaştırma"
+msgstr "Zoom"
 
 #: includes/Assets.php
 msgid "Yazar"
@@ -224,8 +344,24 @@ msgid "Yeni sürüm var: %2$s (kurulu: %1$s). Eklentiler sayfasından güncelley
 msgstr "A new version is available: %2$s (installed: %1$s). You can update it on the Plugins page."
 
 #: includes/AdminMenu.php
+msgid "Yukarı taşı"
+msgstr "Move up"
+
+#: includes/AdminMenu.php
 msgid "Yöneticiler her zaman görsel üretebilir."
 msgstr "Administrators can always generate images."
+
+#: includes/Assets.php
+msgid "ZIP hazırlanıyor…"
+msgstr "Preparing ZIP…"
+
+#: includes/Assets.php
+msgid "ZIP oluşturulamadı."
+msgstr "The ZIP could not be created."
+
+#: includes/Assets.php
+msgid "Zamanlanmış"
+msgstr "Scheduled"
 
 #: includes/Assets.php
 msgid "düşük çözünürlük, görsel yumuşak çıkabilir"
@@ -244,6 +380,10 @@ msgid "Öne çıkan görsel okunamadı (başka bir adresten sunuluyor olabilir).
 msgstr "The featured image could not be read (it may be served from another address). Upload the photo by hand."
 
 #: includes/Assets.php
+msgid "Özel"
+msgstr "Private"
+
+#: includes/Assets.php
 msgid "Üst"
 msgstr "Top"
 
@@ -252,5 +392,29 @@ msgid "Üç spot da dolu. Önce birini çıkarın."
 msgstr "All three spots are filled. Remove one first."
 
 #: includes/AdminMenu.php
+msgid "İkon"
+msgstr "Icon"
+
+#: includes/Assets.php
+msgid "İncelemede"
+msgstr "Pending review"
+
+#: includes/AdminMenu.php
+msgid "İçe aktar"
+msgstr "Import"
+
+#: includes/AdminMenu.php
 msgid "İşaretlemezseniz eklentiyi silseniz de ayarlarınız korunur. Görseller sunucuda saklanmadığı için silinecek başka veri yoktur."
 msgstr "If you leave this unticked, your settings are kept even when you delete the plugin. Images are not stored on the server, so there is no other data to remove."
+
+#: includes/AdminMenu.php
+msgid "İşlemler"
+msgstr "Actions"
+
+#: includes/Assets.php
+msgid "Şablonlar içe aktarıldı. Kaydetmeyi unutmayın."
+msgstr "Templates were imported. Remember to save."
+
+#: includes/AdminMenu.php
+msgid "Şablonları dışa aktar"
+msgstr "Export templates"

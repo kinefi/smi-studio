@@ -49,21 +49,53 @@ final readonly class Categories {
 		],
 	];
 
+	/** Colours, accent and icon handed out in turn to the site's own categories. */
+	public const PALETTE = [
+		[ '#7A1B33', '#DF5676', 'pen' ],
+		[ '#213827', '#6BB380', 'newspaper' ],
+		[ '#1D3E44', '#68B8C4', 'globe' ],
+		[ '#2C3E52', '#82ACD4', 'layers' ],
+		[ '#1A1A18', '#DFAF5A', 'people' ],
+		[ '#4D5D50', '#AFC4B2', 'newspaper' ],
+		[ '#5A2D4C', '#D890C4', 'pen' ],
+		[ '#3F4A1E', '#C1D071', 'layers' ],
+	];
+
 	/**
-	 * Ready-made categories (the El Yazmaları set). Tint is the overlay laid over the cover photo, as
-	 * "r,g,b,alpha".
+	 * Starting templates: one per top-level category of this site (most used first, at most eight), with
+	 * colours from PALETTE. A site without categories gets a single general template. Nothing here belongs
+	 * to a particular site; the real design is set on the settings page.
 	 *
 	 * @return array<int, array<string, string>>
 	 */
 	public static function defaults(): array {
-		return [
-			self::row( 'yazmalar', 'Yazmalar', '#7A1B33', '#DF5676', '68,12,26,0.44', 'pen' ),
-			self::row( 'haber-yorum', 'Haber Yorum', '#213827', '#6BB380', '14,32,19,0.46', 'newspaper' ),
-			self::row( 'tercumeler', 'Tercümeler', '#1D3E44', '#68B8C4', '12,34,38,0.46', 'newspaper' ),
-			self::row( 'forum', 'Forum', '#4D5D50', '#AFC4B2', '28,36,30,0.44', 'globe' ),
-			self::row( 'soylemeler', 'Söylemeler', '#1A1A18', '#DFAF5A', '12,12,10,0.50', 'people' ),
-			self::row( 'derlemeler', 'Derlemeler', '#2C3E52', '#82ACD4', '18,28,40,0.46', 'layers' ),
-		];
+		$rows  = [];
+		$terms = function_exists( 'get_terms' ) ? get_terms(
+			[
+				'taxonomy'   => 'category',
+				'hide_empty' => false,
+				'parent'     => 0,
+				'orderby'    => 'count',
+				'order'      => 'DESC',
+				'number'     => 9,
+			]
+		) : [];
+		$terms = is_array( $terms ) ? array_values( array_filter( $terms, 'is_object' ) ) : [];
+
+		// WordPress's built-in default category only counts when nothing else exists.
+		$default = (int) get_option( 'default_category', 0 );
+		if ( count( $terms ) > 1 ) {
+			$terms = array_values( array_filter( $terms, static fn( object $t ): bool => (int) $t->term_id !== $default ) );
+		}
+
+		foreach ( array_slice( $terms, 0, count( self::PALETTE ) ) as $i => $term ) {
+			$rows[] = [ 'name' => (string) $term->name, 'color' => self::PALETTE[ $i ][0], 'accent' => self::PALETTE[ $i ][1], 'icon' => self::PALETTE[ $i ][2] ];
+		}
+		if ( [] === $rows ) {
+			$rows[] = [ 'name' => __( 'Genel', 'smi-studio' ), 'color' => self::PALETTE[0][0], 'accent' => self::PALETTE[0][1], 'icon' => self::PALETTE[0][2] ];
+		}
+
+		return self::sanitize( $rows );
 	}
 
 	/** @return array<int, array<string, string>> The saved list, or the defaults when nothing valid is saved. */
@@ -137,6 +169,17 @@ final readonly class Categories {
 		}
 
 		return $out;
+	}
+
+	/** @return array<string, string> Icon key => name shown in the settings. */
+	public static function icon_labels(): array {
+		return [
+			'pen'       => __( 'Dolma kalem', 'smi-studio' ),
+			'newspaper' => __( 'Gazete', 'smi-studio' ),
+			'globe'     => __( 'Dünya', 'smi-studio' ),
+			'people'    => __( 'Konuşma', 'smi-studio' ),
+			'layers'    => __( 'Katmanlar', 'smi-studio' ),
+		];
 	}
 
 	/** A dark overlay of the category colour (a quarter of its brightness, 46% opaque). */

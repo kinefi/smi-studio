@@ -16,6 +16,9 @@ final class AdminMenu {
 	/** Hook suffix of the studio page, used to load its assets only there. */
 	public static string $studio_hook = '';
 
+	/** Hook suffix of the settings page. */
+	public static string $settings_hook = '';
+
 	public function register(): void {
 		add_action( 'admin_menu', [ $this, 'register_menus' ] );
 		add_action( 'admin_init', [ $this, 'register_settings' ] );
@@ -48,7 +51,7 @@ final class AdminMenu {
 			21
 		);
 
-		add_submenu_page(
+		self::$settings_hook = (string) add_submenu_page(
 			self::MENU_SLUG,
 			__( 'SMI Studio Ayarları', 'smi-studio' ),
 			__( 'Ayarlar', 'smi-studio' ),
@@ -67,6 +70,31 @@ final class AdminMenu {
 				'sanitize_callback' => [ Settings::class, 'sanitize' ],
 			]
 		);
+		register_setting(
+			self::SETTINGS_GROUP,
+			Categories::OPTION_KEY,
+			[
+				'type'              => 'array',
+				'sanitize_callback' => [ $this, 'sanitize_categories' ],
+			]
+		);
+	}
+
+	/**
+	 * @param mixed $input Submitted rows.
+	 * @return array<int, array<string, string>>
+	 */
+	public function sanitize_categories( mixed $input ): array {
+		$clean = Categories::sanitize( $input );
+		if ( is_array( $input ) && count( $input ) > count( $clean ) && function_exists( 'add_settings_error' ) ) {
+			add_settings_error(
+				Categories::OPTION_KEY,
+				'smi_rows_skipped',
+				__( 'Adı, rengi ya da kısa adı geçersiz (ya da tekrar eden) kategori satırları atlandı.', 'smi-studio' ),
+				'warning'
+			);
+		}
+		return $clean;
 	}
 
 	public function render_studio_page(): void {
@@ -91,21 +119,34 @@ final class AdminMenu {
 		$settings = Settings::get();
 		$roles    = Settings::assignable_roles();
 		unset( $roles['administrator'] );
-		$key = Settings::OPTION_KEY;
+		$key      = Settings::OPTION_KEY;
+		$logo_id  = (int) $settings['logo_id'];
+		$logo_url = $logo_id ? (string) wp_get_attachment_image_url( $logo_id, 'medium' ) : '';
 		?>
-		<div class="wrap smi-studio">
+		<div class="wrap smi-studio smi-settings">
 			<h1><?php esc_html_e( 'SMI Studio Ayarları', 'smi-studio' ); ?></h1>
 
 			<?php Updater::render_box(); ?>
 
-			<form method="post" action="options.php">
+			<form method="post" action="options.php" id="smi-settings-form">
 				<?php settings_fields( self::SETTINGS_GROUP ); ?>
+				<h2><?php esc_html_e( 'Genel', 'smi-studio' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><label for="smi-brand"><?php esc_html_e( 'Marka metni', 'smi-studio' ); ?></label></th>
 						<td>
 							<input type="text" id="smi-brand" class="regular-text" maxlength="40" name="<?php echo esc_attr( $key ); ?>[brand_name]" value="<?php echo esc_attr( (string) $settings['brand_name'] ); ?>">
-							<p class="description"><?php esc_html_e( 'Kapağın sağ üst köşesinde görünür. Boş bırakırsanız hiçbir şey yazılmaz.', 'smi-studio' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Kapağın sağ üst köşesinde görünür. Varsayılan olarak sitenin adı kullanılır. Boş bırakırsanız hiçbir şey yazılmaz.', 'smi-studio' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Logo', 'smi-studio' ); ?></th>
+						<td>
+							<input type="hidden" id="smi-logo-id" name="<?php echo esc_attr( $key ); ?>[logo_id]" value="<?php echo esc_attr( (string) $logo_id ); ?>">
+							<div id="smi-logo-preview"><?php if ( $logo_url ) : ?><img src="<?php echo esc_url( $logo_url ); ?>" alt="" style="max-height:52px;width:auto;"><?php endif; ?></div>
+							<button type="button" class="button" id="smi-logo-pick"><?php esc_html_e( 'Logo seç', 'smi-studio' ); ?></button>
+							<button type="button" class="button-link" id="smi-logo-clear"<?php echo $logo_id ? '' : ' hidden'; ?>><?php esc_html_e( 'Logoyu kaldır', 'smi-studio' ); ?></button>
+							<p class="description"><?php esc_html_e( 'Kapağın sağ üst köşesine eklenir. Sitenizin kendi ortam kütüphanesinden seçin.', 'smi-studio' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -137,9 +178,73 @@ final class AdminMenu {
 						</td>
 					</tr>
 				</table>
+
+				<h2><?php esc_html_e( 'Kategori şablonları', 'smi-studio' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Her şablon, adı aynı olan yazı kategorisi için kullanılır. Eşleşme yoksa ilk şablon kullanılır. Kaydedince rengi ve ikonu değiştirebilir, sıralamayı belirleyebilirsiniz.', 'smi-studio' ); ?></p>
+				<table class="widefat striped smi-cat-table">
+					<thead>
+						<tr>
+							<th><?php esc_html_e( 'Ad', 'smi-studio' ); ?></th>
+							<th><?php esc_html_e( 'Renk', 'smi-studio' ); ?></th>
+							<th><?php esc_html_e( 'Vurgu', 'smi-studio' ); ?></th>
+							<th><?php esc_html_e( 'İkon', 'smi-studio' ); ?></th>
+							<th><span class="screen-reader-text"><?php esc_html_e( 'İşlemler', 'smi-studio' ); ?></span></th>
+						</tr>
+					</thead>
+					<tbody id="smi-cat-rows">
+						<?php foreach ( Categories::all() as $i => $category ) : ?>
+							<?php $this->render_category_row( (string) $i, $category ); ?>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+				<template id="smi-row-template">
+					<?php $this->render_category_row( '__I__', [ 'slug' => '', 'name' => '', 'color' => '#2C3E52', 'accent' => '#82ACD4', 'tint' => '', 'icon' => 'pen' ] ); ?>
+				</template>
+				<p class="smi-cat-tools">
+					<button type="button" class="button" id="smi-add-row"><?php esc_html_e( 'Kategori ekle', 'smi-studio' ); ?></button>
+					<button type="button" class="button" id="smi-from-site"><?php esc_html_e( 'Sitemin kategorilerinden oluştur', 'smi-studio' ); ?></button>
+					<button type="button" class="button" id="smi-export"><?php esc_html_e( 'Şablonları dışa aktar', 'smi-studio' ); ?></button>
+					<label class="button" for="smi-import"><?php esc_html_e( 'İçe aktar', 'smi-studio' ); ?></label>
+					<input type="file" id="smi-import" accept="application/json,.json" hidden>
+				</p>
+				<p class="description" id="smi-cat-msg" role="status"></p>
 				<?php submit_button(); ?>
 			</form>
 		</div>
+		<?php
+	}
+
+	/**
+	 * One editable category row (also the template for new rows when $index is "__I__").
+	 *
+	 * @param string                $index    Row number.
+	 * @param array<string, string> $category Row values.
+	 */
+	private function render_category_row( string $index, array $category ): void {
+		$name = Categories::OPTION_KEY . '[' . $index . ']';
+		?>
+		<tr class="smi-cat-row">
+			<td>
+				<input type="text" class="regular-text" maxlength="40" name="<?php echo esc_attr( $name ); ?>[name]" value="<?php echo esc_attr( $category['name'] ); ?>" aria-label="<?php esc_attr_e( 'Ad', 'smi-studio' ); ?>">
+				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[slug]" value="<?php echo esc_attr( $category['slug'] ); ?>">
+				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[tint]" value="<?php echo esc_attr( $category['tint'] ); ?>">
+			</td>
+			<td><input type="color" name="<?php echo esc_attr( $name ); ?>[color]" value="<?php echo esc_attr( $category['color'] ); ?>" aria-label="<?php esc_attr_e( 'Renk', 'smi-studio' ); ?>"></td>
+			<td><input type="color" name="<?php echo esc_attr( $name ); ?>[accent]" value="<?php echo esc_attr( $category['accent'] ); ?>" aria-label="<?php esc_attr_e( 'Vurgu', 'smi-studio' ); ?>"></td>
+			<td>
+				<select name="<?php echo esc_attr( $name ); ?>[icon]" aria-label="<?php esc_attr_e( 'İkon', 'smi-studio' ); ?>">
+					<?php foreach ( Categories::icon_labels() as $icon => $label ) : ?>
+						<option value="<?php echo esc_attr( $icon ); ?>" <?php selected( $category['icon'], $icon ); ?>><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<span class="smi-icon-preview" aria-hidden="true"></span>
+			</td>
+			<td class="smi-row-actions">
+				<button type="button" class="button-link smi-up" title="<?php esc_attr_e( 'Yukarı taşı', 'smi-studio' ); ?>">↑</button>
+				<button type="button" class="button-link smi-down" title="<?php esc_attr_e( 'Aşağı taşı', 'smi-studio' ); ?>">↓</button>
+				<button type="button" class="button-link smi-remove"><?php esc_html_e( 'Sil', 'smi-studio' ); ?></button>
+			</td>
+		</tr>
 		<?php
 	}
 }

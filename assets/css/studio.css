@@ -26,3 +26,18 @@
 .smi-canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: #0d0d0c; box-shadow: 0 2px 12px rgba(0, 0, 0, .25); }
 .smi-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 @media (max-width: 960px) { .smi-layout { grid-template-columns: 1fr; } .smi-preview { position: static; } }
+
+/* Settings page */
+.smi-settings h2 { margin-top: 28px; }
+.smi-cat-table { max-width: 820px; }
+.smi-cat-table td { vertical-align: middle; }
+.smi-cat-table input[type="color"] { width: 44px; height: 30px; padding: 0; }
+.smi-icon-preview { display: inline-block; vertical-align: middle; margin-left: 8px; width: 22px; height: 22px; background: #f0f0f1; border-radius: 3px; }
+.smi-row-actions { white-space: nowrap; }
+.smi-row-actions .button-link { margin-right: 8px; }
+.smi-cat-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.smi-cat-tools label.button { margin: 0; cursor: pointer; }
+.smi-canvas { touch-action: none; cursor: grab; }
+.smi-canvas.is-dragging { cursor: grabbing; }
+.smi-meta { color: #646970; font-size: 12px; }
+.smi-form input[type=range] { width: 100%; max-width: 320px; }

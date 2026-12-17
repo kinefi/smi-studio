@@ -14,9 +14,12 @@ final readonly class Settings {
 
 	/** @return array<string, mixed> */
 	public static function defaults(): array {
+		$site = function_exists( 'get_bloginfo' ) ? mb_substr( sanitize_text_field( (string) get_bloginfo( 'name' ) ), 0, 40 ) : '';
+
 		return [
-			'brand_name'          => 'EL YAZMALARI',
-			'byline_fallback'     => 'EL YAZMALARI',
+			'brand_name'          => $site,
+			'byline_fallback'     => $site,
+			'logo_id'             => 0,
 			'allowed_roles'       => [ 'editor', 'author' ],
 			'delete_on_uninstall' => 0,
 		];
@@ -47,7 +50,10 @@ final readonly class Settings {
 			}
 		}
 
+		$logo = absint( $data['logo_id'] ?? 0 );
+
 		return [
+			'logo_id'             => $logo && function_exists( 'wp_attachment_is_image' ) && wp_attachment_is_image( $logo ) ? $logo : 0,
 			'brand_name'          => mb_substr( sanitize_text_field( (string) ( $data['brand_name'] ?? '' ) ), 0, 40 ),
 			'byline_fallback'     => mb_substr( sanitize_text_field( (string) ( $data['byline_fallback'] ?? '' ) ), 0, 40 ) ?: $defaults['byline_fallback'],
 			'allowed_roles'       => array_values( $allowed ),

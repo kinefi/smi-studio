@@ -22,7 +22,6 @@
 		sans: 'Inter, "Segoe UI", system-ui, sans-serif',
 		display: 'Oswald, Inter, "Segoe UI", sans-serif'
 	};
-	var ODAK = [ 'center', 'top', 'bottom', 'left', 'right' ];
 	var frameCache = { mask: null, canvas: null, color: '' };
 
 	/* ---------- Text layout (pure) ---------- */
@@ -578,45 +577,163 @@
 		}
 	}
 
-	/** Crop rectangle for a 4:5 cover; `odak` is where the crop sits (center, top, bottom, left, right). */
-	function cropRect( srcW, srcH, odak ) {
+	var PRESETS = { center: [ 0.5, 0.5 ], top: [ 0.5, 0 ], bottom: [ 0.5, 1 ], left: [ 0, 0.5 ], right: [ 1, 0.5 ] };
+
+	function clamp01( v ) {
+		v = Number( v );
+		return v >= 0 && v <= 1 ? v : ( v > 1 ? 1 : 0.5 );
+	}
+
+	/** A view is a preset name or { fx, fy, zoom, mode }: where the crop sits (0..1), zoom 1..4, cover|contain. */
+	function normView( view ) {
+		var v = typeof view === 'string' ? { fx: ( PRESETS[ view ] || PRESETS.center )[ 0 ], fy: ( PRESETS[ view ] || PRESETS.center )[ 1 ] } : ( view || {} );
+		var zoom = Number( v.zoom );
+		return {
+			fx: clamp01( v.fx === undefined ? 0.5 : v.fx ),
+			fy: clamp01( v.fy === undefined ? 0.5 : v.fy ),
+			zoom: zoom >= 1 && zoom <= 4 ? zoom : ( zoom > 4 ? 4 : 1 ),
+			mode: v.mode === 'contain' ? 'contain' : 'cover'
+		};
+	}
+
+	/** Crop rectangle (source pixels) for a 4:5 cover at the given view. */
+	function cropRect( srcW, srcH, view ) {
+		var v = normView( view );
 		var ratio = 0.8;
 		var cw;
 		var ch;
-		var left = 0;
-		var top = 0;
-		if ( ODAK.indexOf( odak ) === -1 ) {
-			odak = 'center';
-		}
 		if ( srcW / srcH > ratio ) {
 			ch = srcH;
 			cw = Math.min( srcW, Math.max( 1, Math.round( srcH * ratio ) ) );
-			left = odak === 'left' ? 0 : ( odak === 'right' ? srcW - cw : Math.floor( ( srcW - cw ) / 2 ) );
 		} else {
 			cw = srcW;
 			ch = Math.min( srcH, Math.max( 1, Math.round( srcW / ratio ) ) );
-			top = odak === 'top' ? 0 : ( odak === 'bottom' ? srcH - ch : Math.floor( ( srcH - ch ) / 2 ) );
 		}
-		return { x: left, y: top, w: cw, h: ch };
+		cw = Math.max( 1, Math.round( cw / v.zoom ) );
+		ch = Math.max( 1, Math.round( ch / v.zoom ) );
+		return { x: Math.round( ( srcW - cw ) * v.fx ), y: Math.round( ( srcH - ch ) * v.fy ), w: cw, h: ch };
 	}
 
-	/** Cropped, scaled and finished cover photo as a 2160x2700 canvas, plus its source size. */
-	function preparePhoto( img, odak ) {
+	/** Start of the window of `win` samples with the most detail (centre-biased); returns 0..1 of the free range. */
+	function bestWindow( energy, win ) {
+		var n = energy.length;
+		if ( win >= n ) {
+			return 0.5;
+		}
+		var sum = 0;
+		var i;
+		for ( i = 0; i < win; i++ ) {
+			sum += energy[ i ];
+		}
+		var best = -1;
+		var bestAt = 0;
+		var free = n - win;
+		for ( i = 0; i <= free; i++ ) {
+			if ( i > 0 ) {
+				sum += energy[ i + win - 1 ] - energy[ i - 1 ];
+			}
+			var score = sum * ( 1 - 0.15 * Math.abs( i / free - 0.5 ) * 2 );
+			if ( score > best ) {
+				best = score;
+				bestAt = i;
+			}
+		}
+		return bestAt / free;
+	}
+
+	/** Picks the crop position that keeps the most detailed part of the photo. */
+	function autoFocus( img ) {
 		var sw = img.naturalWidth || img.width;
 		var sh = img.naturalHeight || img.height;
-		var r = cropRect( sw, sh, odak );
+		var r = cropRect( sw, sh, 'center' );
+		if ( r.w >= sw && r.h >= sh ) {
+			return { fx: 0.5, fy: 0.5 };
+		}
+		var k = Math.min( 1, 180 / Math.max( sw, sh ) );
+		var w = Math.max( 2, Math.round( sw * k ) );
+		var h = Math.max( 2, Math.round( sh * k ) );
 		var c = document.createElement( 'canvas' );
-		c.width = W * SCALE;
-		c.height = H * SCALE;
+		c.width = w;
+		c.height = h;
+		var x = c.getContext( '2d', { willReadFrequently: true } );
+		x.drawImage( img, 0, 0, w, h );
+		var px = x.getImageData( 0, 0, w, h ).data;
+		var lum = function ( i ) {
+			return px[ i * 4 ] * 0.299 + px[ i * 4 + 1 ] * 0.587 + px[ i * 4 + 2 ] * 0.114;
+		};
+		var cols = new Float32Array( w );
+		var rowsE = new Float32Array( h );
+		for ( var yy = 0; yy < h - 1; yy++ ) {
+			for ( var xx = 0; xx < w - 1; xx++ ) {
+				var i = yy * w + xx;
+				var e = Math.abs( lum( i ) - lum( i + 1 ) ) + Math.abs( lum( i ) - lum( i + w ) );
+				cols[ xx ] += e;
+				rowsE[ yy ] += e;
+			}
+		}
+		return {
+			fx: r.w < sw ? bestWindow( cols, Math.round( r.w * k ) ) : 0.5,
+			fy: r.h < sh ? bestWindow( rowsE, Math.round( r.h * k ) ) : 0.5
+		};
+	}
+
+	/**
+	 * Cover photo for the card, as a canvas (2160x2700, or 540x675 for quick previews while dragging).
+	 * "cover" fills the frame with a 4:5 crop; "contain" shows the whole photo over a blurred copy of itself.
+	 */
+	function preparePhoto( img, view, quick ) {
+		var v = normView( view );
+		var sw = img.naturalWidth || img.width;
+		var sh = img.naturalHeight || img.height;
+		var scale = quick ? 0.25 : 1;
+		var cw = W * SCALE * scale;
+		var ch = H * SCALE * scale;
+		var c = document.createElement( 'canvas' );
+		c.width = cw;
+		c.height = ch;
 		var x = c.getContext( '2d', { willReadFrequently: true } );
 		x.imageSmoothingEnabled = true;
 		x.imageSmoothingQuality = 'high';
-		x.drawImage( img, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height );
-		var upscale = Math.max( c.width / r.w, c.height / r.h );
-		var px = x.getImageData( 0, 0, c.width, c.height );
-		finishPixels( px.data, c.width, c.height, upscale > 1.15 );
-		x.putImageData( px, 0, 0 );
-		return { canvas: c, srcWidth: sw, srcHeight: sh, cropWidth: r.w, cropHeight: r.h, lowRes: r.h < 700 };
+		var info = { srcWidth: sw, srcHeight: sh, mode: v.mode };
+		var upscale;
+
+		if ( v.mode === 'contain' ) {
+			var fit = Math.min( cw / sw, ch / sh );
+			var dw = sw * fit;
+			var dh = sh * fit;
+			var small = document.createElement( 'canvas' );
+			small.width = 36;
+			small.height = 45;
+			var sx = small.getContext( '2d' );
+			sx.imageSmoothingQuality = 'high';
+			var back = cropRect( sw, sh, { fx: 0.5, fy: 0.5 } );
+			sx.drawImage( img, back.x, back.y, back.w, back.h, 0, 0, 36, 45 );
+			x.drawImage( small, 0, 0, cw, ch );
+			x.fillStyle = 'rgba(0,0,0,0.38)';
+			x.fillRect( 0, 0, cw, ch );
+			var dy = ( ch - dh ) * v.fy;
+			x.drawImage( img, 0, 0, sw, sh, ( cw - dw ) / 2, dy, dw, dh );
+			upscale = fit / scale;
+			info.cropWidth = sw;
+			info.cropHeight = sh;
+			info.slackY = ( ch - dh ) / scale / SCALE;
+			info.lowRes = ( dh / scale ) / sh > 3.86;
+		} else {
+			var r = cropRect( sw, sh, v );
+			x.drawImage( img, r.x, r.y, r.w, r.h, 0, 0, cw, ch );
+			upscale = Math.max( ( W * SCALE ) / r.w, ( H * SCALE ) / r.h );
+			info.cropWidth = r.w;
+			info.cropHeight = r.h;
+			info.lowRes = r.h < 700;
+		}
+
+		if ( ! quick ) {
+			var px = x.getImageData( 0, 0, cw, ch );
+			finishPixels( px.data, cw, ch, upscale > 1.15 );
+			x.putImageData( px, 0, 0 );
+		}
+		info.canvas = c;
+		return info;
 	}
 
 	function ensureFonts( text ) {
@@ -646,8 +763,9 @@
 	}
 
 	return {
-		W: W, H: H, SCALE: SCALE, ODAK: ODAK,
-		normalize: normalize, pieces: pieces, wrapLines: wrapLines, fitText: fitText, cropRect: cropRect,
+		W: W, H: H, SCALE: SCALE, PRESETS: PRESETS,
+		normalize: normalize, pieces: pieces, wrapLines: wrapLines, fitText: fitText, cropRect: cropRect, normView: normView,
+		bestWindow: bestWindow, autoFocus: autoFocus,
 		renderCover: renderCover, renderSpot: renderSpot, preparePhoto: preparePhoto,
 		ensureFonts: ensureFonts, loadImage: loadImage
 	};

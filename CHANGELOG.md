@@ -3,6 +3,18 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-17
+
+### Added
+- **Cover photo controls.** Drag the cover preview to move the photo, zoom 1–3×, **Auto** (picks the most detailed part of the photo), five presets, and **Fit** (shows the whole photo over a blurred copy of itself). Dragging uses a fast low-resolution preview; the full-quality image is prepared when you let go.
+- **ZIP download** of all images (`01_kapak.png`, `02_spot.png`, …), built in the browser.
+- **Template editor** in **SMI Studio → Settings**: add, remove and reorder category templates, colours, icons, brand text, byline, a saved logo from the media library, and the roles allowed to use the studio. Templates can be exported to and imported from a JSON file, or created from the site's own categories.
+- Recent posts are listed when the search box is focused; a post can also be opened by typing its ID. Drafts, scheduled and private posts show their status.
+- The saved logo is used on every cover; a logo chosen in the studio overrides it for the session.
+
+### Changed
+- **No site-specific data in the code.** Brand and byline default to the site name; default templates are created from the site's top-level categories. Existing saved settings are kept.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

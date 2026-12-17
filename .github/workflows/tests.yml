@@ -53,7 +53,7 @@ jobs:
           done
 
       - name: Run studio tests
-        run: node tests/studio.test.js && node tests/renderer.test.js
+        run: node tests/studio.test.js && node tests/renderer.test.js && node tests/zip.test.js
 
   i18n:
     name: Translation template is up to date

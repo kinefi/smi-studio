@@ -14,6 +14,10 @@ final readonly class Assets {
 	}
 
 	public function enqueue( string $hook ): void {
+		if ( '' !== AdminMenu::$settings_hook && AdminMenu::$settings_hook === $hook ) {
+			$this->enqueue_settings();
+			return;
+		}
 		if ( '' === AdminMenu::$studio_hook || AdminMenu::$studio_hook !== $hook ) {
 			return;
 		}
@@ -21,9 +25,35 @@ final readonly class Assets {
 		wp_enqueue_style( 'smi-studio-fonts', SMI_PLUGIN_URL . 'assets/fonts/fonts.css', [], SMI_VERSION );
 		wp_enqueue_style( 'smi-studio', SMI_PLUGIN_URL . 'assets/css/studio.css', [ 'smi-studio-fonts' ], SMI_VERSION );
 		wp_enqueue_script( 'smi-studio', SMI_PLUGIN_URL . 'assets/js/studio.js', [], SMI_VERSION, true );
+		wp_enqueue_script( 'smi-studio-zip', SMI_PLUGIN_URL . 'assets/js/zip.js', [], SMI_VERSION, true );
 		wp_enqueue_script( 'smi-studio-renderer', SMI_PLUGIN_URL . 'assets/js/renderer.js', [ 'smi-studio' ], SMI_VERSION, true );
-		wp_enqueue_script( 'smi-studio-app', SMI_PLUGIN_URL . 'assets/js/app.js', [ 'smi-studio', 'smi-studio-renderer' ], SMI_VERSION, true );
+		wp_enqueue_script( 'smi-studio-app', SMI_PLUGIN_URL . 'assets/js/app.js', [ 'smi-studio', 'smi-studio-zip', 'smi-studio-renderer' ], SMI_VERSION, true );
 		wp_add_inline_script( 'smi-studio', 'window.smiStudioConfig = ' . wp_json_encode( self::config() ) . ';', 'before' );
+	}
+
+	private function enqueue_settings(): void {
+		wp_enqueue_media();
+		wp_enqueue_style( 'smi-studio', SMI_PLUGIN_URL . 'assets/css/studio.css', [], SMI_VERSION );
+		wp_enqueue_script( 'smi-studio-settings', SMI_PLUGIN_URL . 'assets/js/settings.js', [ 'jquery' ], SMI_VERSION, true );
+		wp_add_inline_script(
+			'smi-studio-settings',
+			'window.smiSettingsConfig = ' . wp_json_encode(
+				[
+					'icons'    => Categories::ICONS,
+					'max'      => Categories::MAX,
+					'siteCats' => Categories::defaults(),
+					'i18n'     => [
+						'pickLogo'   => __( 'Logo seç', 'smi-studio' ),
+						'useLogo'    => __( 'Bu logoyu kullan', 'smi-studio' ),
+						'maxRows'    => __( 'En fazla %d kategori eklenebilir.', 'smi-studio' ),
+						'fromSite'   => __( 'Sitenizin kategorilerinden şablonlar oluşturuldu. Kaydetmeyi unutmayın.', 'smi-studio' ),
+						'imported'   => __( 'Şablonlar içe aktarıldı. Kaydetmeyi unutmayın.', 'smi-studio' ),
+						'importFail' => __( 'Dosya okunamadı. Dışa aktardığınız bir şablon dosyası seçin.', 'smi-studio' ),
+					],
+				]
+			) . ';',
+			'before'
+		);
 	}
 
 	/**
@@ -39,6 +69,7 @@ final readonly class Assets {
 			'byline'     => (string) $settings['byline_fallback'],
 			'categories' => Categories::all(),
 			'icons'      => Categories::ICONS,
+			'logoUrl'    => ! empty( $settings['logo_id'] ) ? (string) wp_get_attachment_image_url( (int) $settings['logo_id'], 'full' ) : '',
 			'rest'       => [
 				'root'  => esc_url_raw( rest_url( 'wp/v2/' ) ),
 				'nonce' => wp_create_nonce( 'wp_rest' ),
@@ -68,8 +99,19 @@ final readonly class Assets {
 			'focusBottom' => __( 'Alt', 'smi-studio' ),
 			'focusLeft' => __( 'Sol', 'smi-studio' ),
 			'focusRight' => __( 'Sağ', 'smi-studio' ),
+			'focusAuto' => __( 'Otomatik', 'smi-studio' ),
+			'focusFit' => __( 'Sığdır', 'smi-studio' ),
+			'zoom' => __( 'Yakınlaştırma', 'smi-studio' ),
+			'dragHint' => __( 'Fotoğrafı kaydırmak için kapak önizlemesini fare veya parmakla sürükleyin.', 'smi-studio' ),
+			'openId' => __( '#%d numaralı yazıyı aç', 'smi-studio' ),
+			'status_draft' => __( 'Taslak', 'smi-studio' ),
+			'status_pending' => __( 'İncelemede', 'smi-studio' ),
+			'status_future' => __( 'Zamanlanmış', 'smi-studio' ),
+			'status_private' => __( 'Özel', 'smi-studio' ),
+			'zipping' => __( 'ZIP hazırlanıyor…', 'smi-studio' ),
+			'zipError' => __( 'ZIP oluşturulamadı.', 'smi-studio' ),
 			'logo' => __( 'Logo (isteğe bağlı)', 'smi-studio' ),
-			'logoHint' => __( 'Kapağın sağ üst köşesine eklenir. Yalnızca bu oturumda kullanılır.', 'smi-studio' ),
+			'logoHint' => __( 'Kapağın sağ üst köşesine eklenir. Boş bırakırsanız ayarlardaki logo kullanılır; buradan seçtiğiniz yalnızca bu oturumda geçerlidir.', 'smi-studio' ),
 			'spotHint' => __( 'Spotlar yazıdan birebir alınmalıdır. En iyi sonuç için 250–500 karakter. En fazla 3 spot.', 'smi-studio' ),
 			'spotPlaceholder' => __( 'Spot %d metni', 'smi-studio' ),
 			'spotN' => __( 'Spot %d', 'smi-studio' ),
@@ -96,7 +138,7 @@ final readonly class Assets {
 			'noPhoto' => __( 'Kapak için bir fotoğraf seçin.', 'smi-studio' ),
 			'saveError' => __( 'Görsel kaydedilemedi.', 'smi-studio' ),
 			'downloadThis' => __( 'Bu görseli indir (PNG)', 'smi-studio' ),
-			'downloadAll' => __( 'Hepsini indir', 'smi-studio' ),
+			'downloadAll' => __( 'Hepsini indir (ZIP)', 'smi-studio' ),
 		];
 	}
 }

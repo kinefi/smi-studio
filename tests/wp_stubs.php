@@ -53,3 +53,11 @@ function check( bool $ok, string $label ): void {
 	}
 	echo "  ok  $label\n";
 }
+
+if ( ! function_exists( 'get_terms' ) ) {
+	function get_terms( $args = array() ) { return $GLOBALS['wp']['terms'] ?? array(); }
+}
+
+if ( ! function_exists( 'get_bloginfo' ) ) {
+	function get_bloginfo( $show = '' ) { return 'name' === $show ? 'Test Sitesi' : ''; }
+}

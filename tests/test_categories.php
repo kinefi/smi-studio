@@ -3,12 +3,24 @@ require __DIR__ . '/wp_stubs.php';
 
 use SmiStudio\Categories;
 
+// Nothing on the site yet: one generic template.
 $defaults = Categories::defaults();
-check( 6 === count( $defaults ), 'six default categories' );
-check( array( 'yazmalar', 'haber-yorum', 'tercumeler', 'forum', 'soylemeler', 'derlemeler' ) === array_column( $defaults, 'slug' ), 'default slugs' );
+check( 1 === count( $defaults ) && 'genel' === $defaults[0]['slug'], 'one generic default without site categories' );
+
+// Defaults come from the site's own top-level categories (the built-in default category is skipped).
+update_option( 'default_category', 1 );
+$GLOBALS['wp']['terms'] = array(
+	(object) array( 'term_id' => 5, 'name' => 'Haberler' ),
+	(object) array( 'term_id' => 1, 'name' => 'Uncategorized' ),
+	(object) array( 'term_id' => 7, 'name' => 'Söyleşiler' ),
+);
+$defaults = Categories::defaults();
+check( array( 'haberler', 'soylesiler' ) === array_column( $defaults, 'slug' ), 'defaults follow the site categories' );
+check( $defaults[0]['color'] !== $defaults[1]['color'], 'each default gets its own palette colour' );
 check( $defaults === Categories::sanitize( $defaults ), 'defaults survive sanitising unchanged' );
 check( $defaults === Categories::all(), 'defaults used while nothing is saved' );
-check( '#7A1B33' === Categories::find( 'yazmalar' )['color'] && null === Categories::find( 'yok' ), 'find by slug' );
+check( '#' === $defaults[0]['color'][0] && null === Categories::find( 'yok' ) && 'Haberler' === Categories::find( 'haberler' )['name'], 'find by slug' );
+$GLOBALS['wp']['terms'] = array();
 
 foreach ( $defaults as $row ) {
 	check( isset( Categories::ICONS[ $row['icon'] ] ), $row['slug'] . ' icon exists' );
@@ -44,4 +56,4 @@ check( Categories::MAX === count( Categories::sanitize( $many ) ), 'list is capp
 update_option( Categories::OPTION_KEY, array( array( 'name' => 'Tek', 'color' => '#123456', 'accent' => '#654321' ) ) );
 check( 1 === count( Categories::all() ) && 'tek' === Categories::all()[0]['slug'], 'saved list is used' );
 update_option( Categories::OPTION_KEY, array( array( 'name' => '', 'color' => 'x' ) ) );
-check( 6 === count( Categories::all() ), 'an unusable saved list falls back to the defaults' );
+check( 'genel' === Categories::all()[0]['slug'], 'an unusable saved list falls back to the defaults' );
