@@ -180,7 +180,7 @@ final class AdminMenu {
 				</table>
 
 				<h2><?php esc_html_e( 'Kategori şablonları', 'smi-studio' ); ?></h2>
-				<p class="description"><?php esc_html_e( 'Her şablon, adı aynı olan yazı kategorisi için kullanılır. Eşleşme yoksa ilk şablon kullanılır. Kaydedince rengi ve ikonu değiştirebilir, sıralamayı belirleyebilirsiniz.', 'smi-studio' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Her şablon, adı aynı olan yazı kategorisi için kullanılır. Eşleşme yoksa ilk şablon kullanılır. Rengi, ikonu ve yerleşimi (başlık, rozet, marka ve yazar satırının yeri, yazı boyutu) değiştirebilir, sıralamayı belirleyebilirsiniz.', 'smi-studio' ); ?></p>
 				<table class="widefat striped smi-cat-table">
 					<thead>
 						<tr>
@@ -188,6 +188,7 @@ final class AdminMenu {
 							<th><?php esc_html_e( 'Renk', 'smi-studio' ); ?></th>
 							<th><?php esc_html_e( 'Vurgu', 'smi-studio' ); ?></th>
 							<th><?php esc_html_e( 'İkon', 'smi-studio' ); ?></th>
+							<th><?php esc_html_e( 'Yerleşim', 'smi-studio' ); ?></th>
 							<th><span class="screen-reader-text"><?php esc_html_e( 'İşlemler', 'smi-studio' ); ?></span></th>
 						</tr>
 					</thead>
@@ -198,7 +199,7 @@ final class AdminMenu {
 					</tbody>
 				</table>
 				<template id="smi-row-template">
-					<?php $this->render_category_row( '__I__', [ 'slug' => '', 'name' => '', 'color' => '#2C3E52', 'accent' => '#82ACD4', 'tint' => '', 'icon' => 'pen' ] ); ?>
+					<?php $this->render_category_row( '__I__', [ 'slug' => '', 'name' => '', 'color' => '#2C3E52', 'accent' => '#82ACD4', 'tint' => '', 'icon' => 'pen', 'layout' => [] ] ); ?>
 				</template>
 				<p class="smi-cat-tools">
 					<button type="button" class="button" id="smi-add-row"><?php esc_html_e( 'Kategori ekle', 'smi-studio' ); ?></button>
@@ -236,6 +237,11 @@ final class AdminMenu {
 				<button type="button" class="button smi-icon-btn" aria-haspopup="dialog" aria-label="<?php esc_attr_e( 'İkon seç', 'smi-studio' ); ?>">
 				<span class="smi-icon-preview" aria-hidden="true"></span>
 				</button>
+			</td>
+			<td>
+				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[layout]" value="<?php echo esc_attr( empty( $category['layout'] ) ? '' : (string) wp_json_encode( $category['layout'] ) ); ?>">
+				<button type="button" class="button smi-layout-btn"><?php esc_html_e( 'Yerleşimi düzenle', 'smi-studio' ); ?></button>
+				<span class="smi-layout-state description"></span>
 			</td>
 			<td class="smi-row-actions">
 				<button type="button" class="button-link smi-up" title="<?php esc_attr_e( 'Yukarı taşı', 'smi-studio' ); ?>">↑</button>

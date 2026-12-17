@@ -3,6 +3,15 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-17
+
+### Added
+- **Layout in the category templates.** Each template has an **Edit layout** button (Settings → Category templates) that opens a live sample of the cover and a quote card: drag the title, badge, brand and author row (cover) or the quote text (card), and set the starting text sizes. Posts of that category start with this layout; changes made in the studio apply to that post only, and **Reset positions** returns to the template.
+- Layouts are saved with the template, included in the template export/import, and validated on save (offsets limited to ±800, sizes to 28–96 px for titles and 20–64 px for quote text).
+
+### Changed
+- The size control shows **Template (N px)** when the size comes from the template.
+
 ## [1.4.1] - 2026-12-17
 
 ### Changed

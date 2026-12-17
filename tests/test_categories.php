@@ -69,3 +69,11 @@ check( 'quote' === Categories::sanitize( array( array( 'name' => 'A', 'color' =>
 check( 'pen' === Categories::sanitize( array( array( 'name' => 'A', 'color' => '#fff', 'accent' => '#000', 'icon' => '../x' ) ) )[0]['icon'], 'an unknown icon falls back' );
 $used = Categories::icons_for( array( array( 'icon' => 'quote' ) ) );
 check( array( 'pen', 'quote' ) === array_keys( $used ), 'studio gets only the icons in use' );
+
+// Template layout: offsets clamped, only changes kept, JSON strings accepted, sizes validated.
+check( array() === Categories::sanitize_layout( '' ) && array() === Categories::sanitize_layout( 'kırık json' ) && array() === Categories::sanitize_layout( 5 ), 'empty or broken layout is empty' );
+$layout = Categories::sanitize_layout( array( 'cover' => array( 'title' => array( 'x' => 12.6, 'y' => -9999 ), 'badge' => array( 'x' => 0, 'y' => 0 ), 'yok' => array( 'x' => 5, 'y' => 5 ) ), 'spot' => array( 'text' => array( 'x' => '7', 'y' => 3 ) ), 'titleSize' => 50, 'textSize' => 5 ) );
+check( array( 'cover' => array( 'title' => array( 'x' => 13, 'y' => -800 ) ), 'spot' => array( 'text' => array( 'x' => 7, 'y' => 3 ) ), 'titleSize' => 50 ) === $layout, 'layout is clamped and untouched elements dropped' );
+check( $layout === Categories::sanitize_layout( json_encode( $layout ) ), 'layout survives a JSON round trip' );
+$row = Categories::sanitize( array( array( 'name' => 'L', 'color' => '#fff', 'accent' => '#000', 'layout' => json_encode( $layout ) ) ) )[0];
+check( $layout === $row['layout'] && array() === Categories::sanitize( array( array( 'name' => 'M', 'color' => '#fff', 'accent' => '#000' ) ) )[0]['layout'], 'rows carry their layout' );

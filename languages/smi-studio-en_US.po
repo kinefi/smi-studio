@@ -40,6 +40,10 @@ msgid "Alt"
 msgstr "Bottom"
 
 #: includes/Assets.php
+msgid "Alıntı kartı"
+msgstr "Quote card"
+
+#: includes/Assets.php
 msgid "Arama yapılamadı."
 msgstr "The search failed."
 
@@ -62,6 +66,10 @@ msgstr "Title"
 #: includes/Assets.php
 msgid "Başlıksız"
 msgstr "Untitled"
+
+#: includes/Assets.php
+msgid "Başlığı, rozeti, markayı, yazar satırını (kapakta) ve alıntı metnini (kartta) sürükleyin. Yaptığınız yerleşim, bu kategorideki yazıların başlangıç noktası olur; stüdyoda her yazı için ayrıca değiştirilebilir."
+msgstr "Drag the title, badge, brand and author row (cover) and the quote text (card). The layout you set is the starting point for posts in this category; it can still be changed per post in the studio."
 
 #: includes/Assets.php
 msgid "Bu görseli indir (PNG)"
@@ -132,8 +140,8 @@ msgid "Hepsini indir (ZIP)"
 msgstr "Download all (ZIP)"
 
 #: includes/AdminMenu.php
-msgid "Her şablon, adı aynı olan yazı kategorisi için kullanılır. Eşleşme yoksa ilk şablon kullanılır. Kaydedince rengi ve ikonu değiştirebilir, sıralamayı belirleyebilirsiniz."
-msgstr "Each template is used for the post category with the same name. If none matches, the first template is used. You can change colours and icons and reorder the rows."
+msgid "Her şablon, adı aynı olan yazı kategorisi için kullanılır. Eşleşme yoksa ilk şablon kullanılır. Rengi, ikonu ve yerleşimi (başlık, rozet, marka ve yazar satırının yeri, yazı boyutu) değiştirebilir, sıralamayı belirleyebilirsiniz."
+msgstr "Each template is used for the post category with the same name. If none matches, the first template is used. You can change the colours, icon and layout (position of title, badge, brand and author row, text size) and reorder the rows."
 
 #: includes/Assets.php
 msgid "Kapak"
@@ -279,6 +287,10 @@ msgstr "Fit"
 msgid "Taslak"
 msgstr "Draft"
 
+#: includes/Assets.php
+msgid "Vazgeç"
+msgstr "Cancel"
+
 #: includes/AdminMenu.php
 msgid "Vurgu"
 msgstr "Accent"
@@ -332,6 +344,18 @@ msgid "Yeni sürüm var: %2$s (kurulu: %1$s). Eklentiler sayfasından güncelley
 msgstr "A new version is available: %2$s (installed: %1$s). You can update it on the Plugins page."
 
 #: includes/AdminMenu.php
+msgid "Yerleşim"
+msgstr "Layout"
+
+#: includes/AdminMenu.php includes/Assets.php
+msgid "Yerleşimi düzenle"
+msgstr "Edit layout"
+
+#: includes/Assets.php
+msgid "Yerleşimi uygula"
+msgstr "Apply layout"
+
+#: includes/AdminMenu.php
 msgid "Yukarı taşı"
 msgstr "Move up"
 
@@ -376,6 +400,10 @@ msgid "Özel"
 msgstr "Private"
 
 #: includes/Assets.php
+msgid "Özel yerleşim"
+msgstr "Custom layout"
+
+#: includes/Assets.php
 msgid "Öğeleri taşı"
 msgstr "Move elements"
 
@@ -414,6 +442,10 @@ msgstr "If you leave this unticked, your settings are kept even when you delete 
 #: includes/AdminMenu.php
 msgid "İşlemler"
 msgstr "Actions"
+
+#: includes/Assets.php
+msgid "Şablon"
+msgstr "Template"
 
 #: includes/Assets.php
 msgid "Şablonlar içe aktarıldı. Kaydetmeyi unutmayın."

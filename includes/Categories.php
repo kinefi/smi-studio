@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final readonly class Categories {
 	public const OPTION_KEY = 'smi_categories';
 	public const MAX        = 24;
+	public const MAX_OFFSET = 800;
 
 	/** Icon drawing data on a 24x24 grid (stroke only): key => [ stroke width, SVG path strings ]. */
 	public const ICONS = [
@@ -137,7 +138,7 @@ final readonly class Categories {
 	 * their row, slugs are made unique, and at most MAX rows are kept.
 	 *
 	 * @param mixed $input Raw list.
-	 * @return array<int, array<string, string>>
+	 * @return array<int, array<string, mixed>>
 	 */
 	public static function sanitize( mixed $input ): array {
 		if ( ! is_array( $input ) ) {
@@ -165,7 +166,7 @@ final readonly class Categories {
 
 			$icon = (string) ( $row['icon'] ?? '' );
 			$seen[ $slug ] = true;
-			$out[]         = self::row( $slug, $name, $color, $accent, $tint, isset( self::icons()[ $icon ] ) ? $icon : 'pen' );
+			$out[]         = self::row( $slug, $name, $color, $accent, $tint, isset( self::icons()[ $icon ] ) ? $icon : 'pen', self::sanitize_layout( $row['layout'] ?? [] ) );
 		}
 
 		return $out;
@@ -216,8 +217,57 @@ final readonly class Categories {
 		return implode( ',', $channels ) . ',0.46';
 	}
 
-	/** @return array<string, string> */
-	private static function row( string $slug, string $name, string $color, string $accent, string $tint, string $icon ): array {
+	/** Elements of the layout that can be moved, per card. */
+	public const MOVABLE = [
+		'cover' => [ 'title', 'badge', 'brand', 'meta' ],
+		'spot'  => [ 'text' ],
+	];
+
+	/**
+	 * The template's layout: where the movable elements sit (offsets in design units from their standard place)
+	 * and the starting text sizes. Only values that differ from the standard are kept, so an untouched template
+	 * has an empty layout. Accepts an array or a JSON string (the settings form posts a string).
+	 *
+	 * @param mixed $input Raw layout.
+	 * @return array<string, mixed>
+	 */
+	public static function sanitize_layout( mixed $input ): array {
+		if ( is_string( $input ) ) {
+			$input = '' === trim( $input ) ? [] : json_decode( $input, true );
+		}
+		if ( ! is_array( $input ) ) {
+			return [];
+		}
+
+		$out = [];
+		foreach ( self::MOVABLE as $card => $elements ) {
+			foreach ( $elements as $element ) {
+				$pos = $input[ $card ][ $element ] ?? null;
+				if ( ! is_array( $pos ) ) {
+					continue;
+				}
+				$x = max( -self::MAX_OFFSET, min( self::MAX_OFFSET, (int) round( (float) ( $pos['x'] ?? 0 ) ) ) );
+				$y = max( -self::MAX_OFFSET, min( self::MAX_OFFSET, (int) round( (float) ( $pos['y'] ?? 0 ) ) ) );
+				if ( 0 !== $x || 0 !== $y ) {
+					$out[ $card ][ $element ] = [ 'x' => $x, 'y' => $y ];
+				}
+			}
+		}
+
+		$title = (int) round( (float) ( $input['titleSize'] ?? 0 ) );
+		$text  = (int) round( (float) ( $input['textSize'] ?? 0 ) );
+		if ( $title >= 28 && $title <= 96 ) {
+			$out['titleSize'] = $title;
+		}
+		if ( $text >= 20 && $text <= 64 ) {
+			$out['textSize'] = $text;
+		}
+
+		return $out;
+	}
+
+	/** @return array<string, mixed> */
+	private static function row( string $slug, string $name, string $color, string $accent, string $tint, string $icon, array $layout = [] ): array {
 		return [
 			'slug'   => $slug,
 			'name'   => $name,
@@ -225,6 +275,7 @@ final readonly class Categories {
 			'accent' => $accent,
 			'tint'   => $tint,
 			'icon'   => $icon,
+			'layout' => $layout,
 		];
 	}
 }

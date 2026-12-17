@@ -40,6 +40,10 @@ msgid "Alt"
 msgstr ""
 
 #: includes/Assets.php
+msgid "Alıntı kartı"
+msgstr ""
+
+#: includes/Assets.php
 msgid "Arama yapılamadı."
 msgstr ""
 
@@ -61,6 +65,10 @@ msgstr ""
 
 #: includes/Assets.php
 msgid "Başlıksız"
+msgstr ""
+
+#: includes/Assets.php
+msgid "Başlığı, rozeti, markayı, yazar satırını (kapakta) ve alıntı metnini (kartta) sürükleyin. Yaptığınız yerleşim, bu kategorideki yazıların başlangıç noktası olur; stüdyoda her yazı için ayrıca değiştirilebilir."
 msgstr ""
 
 #: includes/Assets.php
@@ -132,7 +140,7 @@ msgid "Hepsini indir (ZIP)"
 msgstr ""
 
 #: includes/AdminMenu.php
-msgid "Her şablon, adı aynı olan yazı kategorisi için kullanılır. Eşleşme yoksa ilk şablon kullanılır. Kaydedince rengi ve ikonu değiştirebilir, sıralamayı belirleyebilirsiniz."
+msgid "Her şablon, adı aynı olan yazı kategorisi için kullanılır. Eşleşme yoksa ilk şablon kullanılır. Rengi, ikonu ve yerleşimi (başlık, rozet, marka ve yazar satırının yeri, yazı boyutu) değiştirebilir, sıralamayı belirleyebilirsiniz."
 msgstr ""
 
 #: includes/Assets.php
@@ -279,6 +287,10 @@ msgstr ""
 msgid "Taslak"
 msgstr ""
 
+#: includes/Assets.php
+msgid "Vazgeç"
+msgstr ""
+
 #: includes/AdminMenu.php
 msgid "Vurgu"
 msgstr ""
@@ -332,6 +344,18 @@ msgid "Yeni sürüm var: %2$s (kurulu: %1$s). Eklentiler sayfasından güncelley
 msgstr ""
 
 #: includes/AdminMenu.php
+msgid "Yerleşim"
+msgstr ""
+
+#: includes/AdminMenu.php includes/Assets.php
+msgid "Yerleşimi düzenle"
+msgstr ""
+
+#: includes/Assets.php
+msgid "Yerleşimi uygula"
+msgstr ""
+
+#: includes/AdminMenu.php
 msgid "Yukarı taşı"
 msgstr ""
 
@@ -376,6 +400,10 @@ msgid "Özel"
 msgstr ""
 
 #: includes/Assets.php
+msgid "Özel yerleşim"
+msgstr ""
+
+#: includes/Assets.php
 msgid "Öğeleri taşı"
 msgstr ""
 
@@ -413,6 +441,10 @@ msgstr ""
 
 #: includes/AdminMenu.php
 msgid "İşlemler"
+msgstr ""
+
+#: includes/Assets.php
+msgid "Şablon"
 msgstr ""
 
 #: includes/Assets.php

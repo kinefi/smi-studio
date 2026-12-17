@@ -51,3 +51,5 @@
 .smi-picker-item:hover, .smi-picker-item.is-active { border-color: #2271b1; background: #f0f6fc; }
 .smi-sizebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .smi-sizebar input[type=range] { flex: 1 1 140px; max-width: 240px; }
+.smi-layout-box { overflow-y: auto; width: min(560px, 94vw); }
+.smi-layout-box .smi-canvas { width: min(100%, calc(58vh * 0.8)); margin: 0 auto; }

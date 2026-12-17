@@ -175,6 +175,30 @@
 	var drag = null;
 	var COVER_ELEMENTS = [ 'title', 'badge', 'brand', 'meta' ];
 
+	/* The template's layout is the starting point; what the user changes for this post is stored on top of it. */
+	function tplLayout() {
+		return ( cfg.categories[ state.catIdx ] && cfg.categories[ state.catIdx ].layout ) || {};
+	}
+
+	function effOffsets( tab ) {
+		var tpl = tplLayout();
+		var base = tab === 0 ? tpl.cover : tpl.spot;
+		return Object.assign( {}, base || {}, layoutFor( tab ) );
+	}
+
+	function tplSize( tab ) {
+		var tpl = tplLayout();
+		return Number( tab === 0 ? tpl.titleSize : tpl.textSize ) || 0;
+	}
+
+	function ownSize( tab ) {
+		return tab === 0 ? state.sizes.title : ( state.sizes.spots[ activeIndices()[ tab - 1 ] ] || 0 );
+	}
+
+	function effSize( tab ) {
+		return ownSize( tab ) || tplSize( tab );
+	}
+
 	function activeIndices() {
 		var r = [];
 		state.spots.forEach( function ( sp, i ) {
@@ -212,7 +236,7 @@
 		var p = toDesign( e );
 		var key = hitElement( p );
 		if ( key ) {
-			var cur = layoutFor( state.tab )[ key ] || { x: 0, y: 0 };
+			var cur = effOffsets( state.tab )[ key ] || { x: 0, y: 0 };
 			drag = { kind: 'el', key: key, start: p, ox: cur.x || 0, oy: cur.y || 0, box: state.boxes[ key ], tab: state.tab };
 		} else if ( state.tab === 0 && state.photo ) {
 			drag = { kind: 'photo', x: e.clientX, y: e.clientY, fx: state.view.fx, fy: state.view.fy };
@@ -649,12 +673,12 @@
 		};
 		if ( kind === 'cover' ) {
 			base.photo = prepared ? prepared.canvas : null;
-			base.offsets = state.layout.cover;
-			base.titleSize = state.sizes.title;
+			base.offsets = effOffsets( 0 );
+			base.titleSize = effSize( 0 );
 		} else {
 			var si = activeIndices()[ index - 1 ];
-			base.offsets = state.layout.spots[ si ] || {};
-			base.textSize = state.sizes.spots[ si ] || 0;
+			base.offsets = effOffsets( index );
+			base.textSize = effSize( index );
 			base.spot = activeSpots()[ index - 1 ];
 			base.shortTitle = S.shortenTitle( base.title );
 			base.frameMask = frameMask;
@@ -675,7 +699,7 @@
 	var overlay = { key: '', canvas: document.createElement( 'canvas' ), res: null };
 
 	function drawCover() {
-		var key = JSON.stringify( [ state.catIdx, state.title, state.author, state.sizes.title, state.layout.cover, activeSpots().length, state.logoVer ] );
+		var key = JSON.stringify( [ state.catIdx, state.title, state.author, effSize( 0 ), effOffsets( 0 ), activeSpots().length, state.logoVer ] );
 		if ( overlay.key !== key ) {
 			var d = data( 'cover', 0, 1 + activeSpots().length );
 			d.layer = 'overlay';
@@ -690,13 +714,13 @@
 
 	function syncSizeUi( res ) {
 		var cover = state.tab === 0;
-		var idx = activeIndices()[ state.tab - 1 ];
-		var cur = cover ? state.sizes.title : ( state.sizes.spots[ idx ] || 0 );
+		var cur = ownSize( state.tab );
+		var fromTpl = ! cur && tplSize( state.tab );
 		var shown = Math.round( cover ? res.titleSize : res.textSize );
 		ui.sizeRange.min = cover ? '28' : '20';
 		ui.sizeRange.max = cover ? '96' : '64';
 		ui.sizeRange.value = String( shown );
-		ui.sizeLabel.textContent = cur ? cur + ' px' : t( 'focusAuto' ) + ' (' + shown + ' px)';
+		ui.sizeLabel.textContent = cur ? cur + ' px' : ( fromTpl ? t( 'fromTemplate' ) : t( 'focusAuto' ) ) + ' (' + shown + ' px)';
 	}
 
 	function renderTabs() {

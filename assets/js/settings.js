@@ -61,6 +61,23 @@
 		}
 	}
 
+	function layoutOf( row ) {
+		var raw = field( row, 'layout' ).value;
+		try {
+			return raw ? JSON.parse( raw ) : {};
+		} catch ( err ) {
+			return {};
+		}
+	}
+
+	function layoutState( row ) {
+		var l = layoutOf( row );
+		var custom = Object.keys( l ).some( function ( k ) {
+			return typeof l[ k ] === 'object' ? Object.keys( l[ k ] ).length > 0 : !! l[ k ];
+		} );
+		row.querySelector( '.smi-layout-state' ).textContent = custom ? cfg.i18n.layoutCustom : '';
+	}
+
 	/* Icon picker: one shared dialog with a search box and a grid of the bundled icons. */
 	var picker = null;
 	var pickerRow = null;
@@ -152,8 +169,12 @@
 					field( row, k ).value = String( values[ k ] );
 				}
 			} );
+			if ( values.layout && typeof values.layout === 'object' && Object.keys( values.layout ).length ) {
+				field( row, 'layout' ).value = JSON.stringify( values.layout );
+			}
 		}
 		preview( row );
+		layoutState( row );
 		renumber();
 		return row;
 	}
@@ -171,6 +192,23 @@
 		}
 		if ( e.target.closest( '.smi-icon-btn' ) ) {
 			openPicker( row );
+			return;
+		}
+		if ( e.target.closest( '.smi-layout-btn' ) ) {
+			if ( window.SmiLayoutEditor ) {
+				window.SmiLayoutEditor.open( {
+					name: field( row, 'name' ).value || '',
+					color: field( row, 'color' ).value,
+					accent: field( row, 'accent' ).value,
+					tint: field( row, 'tint' ).value,
+					icon: field( row, 'icon' ).value,
+					layout: layoutOf( row )
+				}, function ( layout ) {
+					var has = Object.keys( layout.cover ).length || Object.keys( layout.spot ).length || layout.titleSize || layout.textSize;
+					field( row, 'layout' ).value = has ? JSON.stringify( layout ) : '';
+					layoutState( row );
+				} );
+			}
 			return;
 		}
 		if ( e.target.closest( '.smi-remove' ) ) {
@@ -212,6 +250,7 @@
 			[ 'name', 'slug', 'color', 'accent', 'tint', 'icon' ].forEach( function ( k ) {
 				out[ k ] = field( row, k ).value;
 			} );
+			out.layout = layoutOf( row );
 			return out;
 		} );
 	}
@@ -262,7 +301,10 @@
 	} );
 
 	document.getElementById( 'smi-settings-form' ).addEventListener( 'submit', renumber );
-	rows().forEach( preview );
+	rows().forEach( function ( r ) {
+		preview( r );
+		layoutState( r );
+	} );
 
 	/* Logo picker */
 	var pick = document.getElementById( 'smi-logo-pick' );

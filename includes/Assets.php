@@ -33,16 +33,35 @@ final readonly class Assets {
 
 	private function enqueue_settings(): void {
 		wp_enqueue_media();
-		wp_enqueue_style( 'smi-studio', SMI_PLUGIN_URL . 'assets/css/studio.css', [], SMI_VERSION );
-		wp_enqueue_script( 'smi-studio-settings', SMI_PLUGIN_URL . 'assets/js/settings.js', [ 'jquery' ], SMI_VERSION, true );
+		wp_enqueue_style( 'smi-studio-fonts', SMI_PLUGIN_URL . 'assets/fonts/fonts.css', [], SMI_VERSION );
+		wp_enqueue_style( 'smi-studio', SMI_PLUGIN_URL . 'assets/css/studio.css', [ 'smi-studio-fonts' ], SMI_VERSION );
+		wp_enqueue_script( 'smi-studio', SMI_PLUGIN_URL . 'assets/js/studio.js', [], SMI_VERSION, true );
+		wp_enqueue_script( 'smi-studio-renderer', SMI_PLUGIN_URL . 'assets/js/renderer.js', [ 'smi-studio' ], SMI_VERSION, true );
+		wp_enqueue_script( 'smi-studio-layout', SMI_PLUGIN_URL . 'assets/js/layout.js', [ 'smi-studio-renderer', 'smi-studio-settings' ], SMI_VERSION, true );
+		wp_enqueue_script( 'smi-studio-settings', SMI_PLUGIN_URL . 'assets/js/settings.js', [ 'jquery', 'smi-studio-renderer' ], SMI_VERSION, true );
+		$settings = Settings::get();
 		wp_add_inline_script(
 			'smi-studio-settings',
 			'window.smiSettingsConfig = ' . wp_json_encode(
 				[
 					'icons'    => Categories::icons(),
+					'brand'    => (string) $settings['brand_name'],
+					'byline'   => (string) $settings['byline_fallback'],
+					'logoUrl'  => ! empty( $settings['logo_id'] ) ? (string) wp_get_attachment_image_url( (int) $settings['logo_id'], 'full' ) : '',
+					'maskUrl'  => SMI_PLUGIN_URL . 'assets/img/frame-mask.png',
 					'max'      => Categories::MAX,
 					'siteCats' => Categories::defaults(),
 					'i18n'     => [
+						'tabCover'    => __( 'Kapak', 'smi-studio' ),
+						'tabSpotCard' => __( 'Alıntı kartı', 'smi-studio' ),
+						'focusAuto'   => __( 'Otomatik', 'smi-studio' ),
+						'textSize'    => __( 'Yazı boyutu', 'smi-studio' ),
+						'resetPos'    => __( 'Konumları sıfırla', 'smi-studio' ),
+						'saveLayout'  => __( 'Yerleşimi uygula', 'smi-studio' ),
+						'cancel'      => __( 'Vazgeç', 'smi-studio' ),
+						'editLayout'  => __( 'Yerleşimi düzenle', 'smi-studio' ),
+						'layoutCustom' => __( 'Özel yerleşim', 'smi-studio' ),
+						'layoutHint'  => __( 'Başlığı, rozeti, markayı, yazar satırını (kapakta) ve alıntı metnini (kartta) sürükleyin. Yaptığınız yerleşim, bu kategorideki yazıların başlangıç noktası olur; stüdyoda her yazı için ayrıca değiştirilebilir.', 'smi-studio' ),
 						'pickIcon'    => __( 'İkon seç', 'smi-studio' ),
 						'searchIcons' => __( 'İkon ara (İngilizce ad)…', 'smi-studio' ),
 						'close'       => __( 'Kapat', 'smi-studio' ),
@@ -104,6 +123,7 @@ final readonly class Assets {
 			'focusLeft' => __( 'Sol', 'smi-studio' ),
 			'focusRight' => __( 'Sağ', 'smi-studio' ),
 			'moveElements' => __( 'Öğeleri taşı', 'smi-studio' ),
+			'fromTemplate' => __( 'Şablon', 'smi-studio' ),
 			'textSize' => __( 'Yazı boyutu', 'smi-studio' ),
 			'resetPos' => __( 'Konumları sıfırla', 'smi-studio' ),
 			'focusAuto' => __( 'Otomatik', 'smi-studio' ),
