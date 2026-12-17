@@ -39,10 +39,13 @@ final readonly class Assets {
 			'smi-studio-settings',
 			'window.smiSettingsConfig = ' . wp_json_encode(
 				[
-					'icons'    => Categories::ICONS,
+					'icons'    => Categories::icons(),
 					'max'      => Categories::MAX,
 					'siteCats' => Categories::defaults(),
 					'i18n'     => [
+						'pickIcon'    => __( 'İkon seç', 'smi-studio' ),
+						'searchIcons' => __( 'İkon ara (İngilizce ad)…', 'smi-studio' ),
+						'close'       => __( 'Kapat', 'smi-studio' ),
 						'pickLogo'   => __( 'Logo seç', 'smi-studio' ),
 						'useLogo'    => __( 'Bu logoyu kullan', 'smi-studio' ),
 						'maxRows'    => __( 'En fazla %d kategori eklenebilir.', 'smi-studio' ),
@@ -62,13 +65,14 @@ final readonly class Assets {
 	 * @return array<string, mixed>
 	 */
 	public static function config(): array {
-		$settings = Settings::get();
+		$settings   = Settings::get();
+		$categories = Categories::all();
 
 		return [
 			'brand'      => (string) $settings['brand_name'],
 			'byline'     => (string) $settings['byline_fallback'],
-			'categories' => Categories::all(),
-			'icons'      => Categories::ICONS,
+			'categories' => $categories,
+			'icons'      => Categories::icons_for( $categories ),
 			'logoUrl'    => ! empty( $settings['logo_id'] ) ? (string) wp_get_attachment_image_url( (int) $settings['logo_id'], 'full' ) : '',
 			'rest'       => [
 				'root'  => esc_url_raw( rest_url( 'wp/v2/' ) ),
@@ -99,10 +103,12 @@ final readonly class Assets {
 			'focusBottom' => __( 'Alt', 'smi-studio' ),
 			'focusLeft' => __( 'Sol', 'smi-studio' ),
 			'focusRight' => __( 'Sağ', 'smi-studio' ),
+			'textSize' => __( 'Yazı boyutu', 'smi-studio' ),
+			'resetPos' => __( 'Konumları sıfırla', 'smi-studio' ),
 			'focusAuto' => __( 'Otomatik', 'smi-studio' ),
 			'focusFit' => __( 'Sığdır', 'smi-studio' ),
 			'zoom' => __( 'Yakınlaştırma', 'smi-studio' ),
-			'dragHint' => __( 'Fotoğrafı kaydırmak için kapak önizlemesini fare veya parmakla sürükleyin.', 'smi-studio' ),
+			'dragHint' => __( 'Önizlemede fotoğrafı sürükleyerek kaydırın; başlık, rozet, marka, yazar satırı ve alıntı metnini sürükleyerek taşıyın.', 'smi-studio' ),
 			'openId' => __( '#%d numaralı yazıyı aç', 'smi-studio' ),
 			'status_draft' => __( 'Taslak', 'smi-studio' ),
 			'status_pending' => __( 'İncelemede', 'smi-studio' ),

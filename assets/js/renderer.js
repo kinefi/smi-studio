@@ -109,7 +109,7 @@
 			size = Math.max( o.min, size - o.step );
 		}
 		var overflow = h > o.maxHeight + 1;
-		if ( overflow ) {
+		if ( overflow && ! o.noClip ) {
 			lines = lines.slice( 0, Math.max( 1, Math.floor( o.maxHeight / ( size * o.lineHeight ) ) ) );
 		}
 		return { size: size, lines: lines, height: lines.length * size * o.lineHeight, overflow: overflow };
@@ -156,9 +156,9 @@
 		}
 		if ( o.shadow ) {
 			ctx.shadowColor = o.shadow.color;
-			ctx.shadowOffsetX = ( o.shadow.x || 0 ) * SCALE;
-			ctx.shadowOffsetY = o.shadow.y * SCALE;
-			ctx.shadowBlur = o.shadow.blur * SCALE;
+			ctx.shadowOffsetX = ( o.shadow.x || 0 ) * sc( ctx );
+			ctx.shadowOffsetY = o.shadow.y * sc( ctx );
+			ctx.shadowBlur = o.shadow.blur * sc( ctx );
 		}
 		if ( native || ! o.ls ) {
 			ctx.fillText( s, x, y );
@@ -178,9 +178,9 @@
 		ctx.save();
 		if ( shadow ) {
 			ctx.shadowColor = shadow.color;
-			ctx.shadowOffsetX = ( shadow.x || 0 ) * SCALE;
-			ctx.shadowOffsetY = shadow.y * SCALE;
-			ctx.shadowBlur = shadow.blur * SCALE;
+			ctx.shadowOffsetX = ( shadow.x || 0 ) * sc( ctx );
+			ctx.shadowOffsetY = shadow.y * sc( ctx );
+			ctx.shadowBlur = shadow.blur * sc( ctx );
 		}
 		ctx.fillStyle = color;
 		ctx.fillRect( x, y, w, h );
@@ -208,11 +208,28 @@
 		return String( s ).toLocaleUpperCase( 'tr' );
 	}
 
-	function setup( canvas ) {
-		canvas.width = W * SCALE;
-		canvas.height = H * SCALE;
+	/** Pixels per design unit of this context (shadows are in device pixels, so they need it). */
+	function sc( ctx ) {
+		return ctx.getTransform().a;
+	}
+
+	/** Runs draw() with the element moved by `off` ({x, y} in design units) and returns the box it covers. */
+	function moved( ctx, off, box, draw ) {
+		var ox = ( off && off.x ) || 0;
+		var oy = ( off && off.y ) || 0;
+		ctx.save();
+		ctx.translate( ox, oy );
+		draw();
+		ctx.restore();
+		return { x: box.x + ox, y: box.y + oy, w: box.w, h: box.h };
+	}
+
+	function setup( canvas, scale ) {
+		var k = scale || SCALE;
+		canvas.width = Math.round( W * k );
+		canvas.height = Math.round( H * k );
 		var ctx = canvas.getContext( '2d' );
-		ctx.setTransform( SCALE, 0, 0, SCALE, 0, 0 );
+		ctx.setTransform( k, 0, 0, k, 0, 0 );
 		ctx.imageSmoothingEnabled = true;
 		ctx.imageSmoothingQuality = 'high';
 		return ctx;
@@ -239,14 +256,19 @@
 	/* ---------- Cover ---------- */
 
 	function renderCover( canvas, d ) {
-		var ctx = setup( canvas );
+		var ctx = setup( canvas, d.scale );
 		var cat = d.category;
 		var icon = d.icons[ cat.icon ] || d.icons.pen;
+		var off = d.offsets || {};
+		var boxes = {};
 
-		ctx.fillStyle = '#0D0D0C';
-		ctx.fillRect( 0, 0, W, H );
-		if ( d.photo ) {
-			ctx.drawImage( d.photo, 0, 0, W, H );
+		// layer "overlay": everything above the photo, on a transparent canvas (the studio composes it live).
+		if ( d.layer !== 'overlay' ) {
+			ctx.fillStyle = '#0D0D0C';
+			ctx.fillRect( 0, 0, W, H );
+			if ( d.photo ) {
+				ctx.drawImage( d.photo, 0, 0, W, H );
+			}
 		}
 		ctx.fillStyle = gradient( ctx, false, [ [ 0, 'rgba(10,10,10,0.56)' ], [ 0.16, 'rgba(10,10,10,0.20)' ], [ 0.32, 'rgba(10,10,10,0)' ] ] );
 		ctx.fillRect( 0, 0, W, H );
@@ -269,15 +291,17 @@
 		var labelW = measurer( ctx, labelFont, 4.8 )( label );
 		var bw = 1 + 22 + 32 + 14 + labelW + 28 + 1;
 		var bh = 62;
-		fillBox( ctx, 66, 52, bw, bh, cat.color, { y: 10, blur: 28, color: 'rgba(0,0,0,0.42)' } );
-		var edge = 'rgba(255,255,255,0.16)';
-		fillBox( ctx, 66, 52, bw, 1, edge );
-		fillBox( ctx, 66, 52 + bh - 1, bw, 1, edge );
-		fillBox( ctx, 66, 53, 1, bh - 2, edge );
-		fillBox( ctx, 66 + bw - 1, 53, 1, bh - 2, edge );
-		drawIcon( ctx, icon, 66 + 1 + 22, 52 + 1 + 14, 32, strokeOf( d.icons, cat.icon, false ) * 1, CAT_TEXT );
-		var lm = metrics( ctx, labelFont );
-		drawText( ctx, label, 66 + 1 + 22 + 32 + 14, baselineIn( lm, 52 + 1 + 14 + 0.5 + 1, 30 ), { font: labelFont, color: CAT_TEXT, ls: 4.8 } );
+		boxes.badge = moved( ctx, off.badge, { x: 66, y: 52, w: bw, h: bh }, function () {
+			fillBox( ctx, 66, 52, bw, bh, cat.color, { y: 10, blur: 28, color: 'rgba(0,0,0,0.42)' } );
+			var edge = 'rgba(255,255,255,0.16)';
+			fillBox( ctx, 66, 52, bw, 1, edge );
+			fillBox( ctx, 66, 52 + bh - 1, bw, 1, edge );
+			fillBox( ctx, 66, 53, 1, bh - 2, edge );
+			fillBox( ctx, 66 + bw - 1, 53, 1, bh - 2, edge );
+			drawIcon( ctx, icon, 66 + 1 + 22, 52 + 1 + 14, 32, strokeOf( d.icons, cat.icon, false ) * 1, CAT_TEXT );
+			var lm = metrics( ctx, labelFont );
+			drawText( ctx, label, 66 + 1 + 22 + 32 + 14, baselineIn( lm, 52 + 1 + 14 + 0.5 + 1, 30 ), { font: labelFont, color: CAT_TEXT, ls: 4.8 } );
+		} );
 
 		/* Brand (right) */
 		var cy = 52 + bh / 2;
@@ -288,30 +312,35 @@
 		if ( logo ) {
 			lw = Math.min( 140, ( logo.width / logo.height ) * lh );
 		}
-		if ( d.brand ) {
-			var bf = '500 18px ' + FONT.display;
-			var bt = upper( d.brand );
-			var btw = measurer( ctx, bf, 3.6 )( bt );
-			var bx = right - lw - ( logo ? 14 : 0 ) - btw;
-			var bm = metrics( ctx, bf );
-			drawText( ctx, bt, bx, cy - bm.h / 2 + bm.a, { font: bf, color: 'rgba(248,245,236,0.90)', ls: 3.6, shadow: { y: 2, blur: 10, color: 'rgba(0,0,0,0.5)' } } );
-		}
-		if ( logo ) {
-			var lx = right - lw;
-			var ly = cy - lh / 2;
-			ctx.save();
-			ctx.shadowColor = 'rgba(0,0,0,0.45)';
-			ctx.shadowOffsetY = 6 * SCALE;
-			ctx.shadowBlur = 20 * SCALE;
-			ctx.fillStyle = '#000';
-			roundRect( ctx, lx, ly, lw, lh, 4 );
-			ctx.fill();
-			ctx.restore();
-			ctx.save();
-			roundRect( ctx, lx, ly, lw, lh, 4 );
-			ctx.clip();
-			ctx.drawImage( logo, lx, ly, lw, lh );
-			ctx.restore();
+		var bf = '500 18px ' + FONT.display;
+		var bt = d.brand ? upper( d.brand ) : '';
+		var btw = d.brand ? measurer( ctx, bf, 3.6 )( bt ) : 0;
+		var bx = right - lw - ( logo ? 14 : 0 ) - btw;
+		if ( d.brand || logo ) {
+			var bleft = d.brand ? bx : right - lw;
+			boxes.brand = moved( ctx, off.brand, { x: bleft, y: cy - 26, w: right - bleft, h: 52 }, function () {
+				if ( d.brand ) {
+					var bm = metrics( ctx, bf );
+					drawText( ctx, bt, bx, cy - bm.h / 2 + bm.a, { font: bf, color: 'rgba(248,245,236,0.90)', ls: 3.6, shadow: { y: 2, blur: 10, color: 'rgba(0,0,0,0.5)' } } );
+				}
+				if ( logo ) {
+					var lx = right - lw;
+					var ly = cy - lh / 2;
+					ctx.save();
+					ctx.shadowColor = 'rgba(0,0,0,0.45)';
+					ctx.shadowOffsetY = 6 * sc( ctx );
+					ctx.shadowBlur = 20 * sc( ctx );
+					ctx.fillStyle = '#000';
+					roundRect( ctx, lx, ly, lw, lh, 4 );
+					ctx.fill();
+					ctx.restore();
+					ctx.save();
+					roundRect( ctx, lx, ly, lw, lh, 4 );
+					ctx.clip();
+					ctx.drawImage( logo, lx, ly, lw, lh );
+					ctx.restore();
+				}
+			} );
 		}
 
 		/* Content, laid out from the bottom edge (1294) */
@@ -323,40 +352,44 @@
 		var metaH = total > 1 ? Math.max( 28 * 1.1, cm.h ) : 28 * 1.1;
 		var metaTop = 1294 - metaH;
 		var rule = metaTop - 22 - 1;
-		fillBox( ctx, 66, rule, 950, 1, 'rgba(248,245,236,0.28)' );
-		drawText( ctx, upper( d.author ), 66, baselineIn( am, metaTop + ( metaH - 28 * 1.1 ) / 2, 28 * 1.1 ), { font: authorFont, color: CAT_TEXT, ls: 4.48 } );
-		if ( total > 1 ) {
-			var ctext = pad2( d.page ) + ' / ' + pad2( total ) + ' ';
-			var cw = measurer( ctx, counterFont, 3.08 )( ctext );
-			var arrow = 20;
-			var cx = 1016 - cw - arrow;
-			var cb = baselineIn( cm, metaTop + ( metaH - cm.h ) / 2, cm.h );
-			drawText( ctx, ctext, cx, cb, { font: counterFont, color: cat.accent, ls: 3.08 } );
-			var ay = cb - 22 * 0.34;
-			ctx.save();
-			ctx.strokeStyle = cat.accent;
-			ctx.lineWidth = 2;
-			ctx.lineCap = 'round';
-			ctx.lineJoin = 'round';
-			ctx.beginPath();
-			ctx.moveTo( cx + cw, ay );
-			ctx.lineTo( cx + cw + arrow - 2, ay );
-			ctx.moveTo( cx + cw + arrow - 8, ay - 5 );
-			ctx.lineTo( cx + cw + arrow - 2, ay );
-			ctx.lineTo( cx + cw + arrow - 8, ay + 5 );
-			ctx.stroke();
-			ctx.restore();
-		}
+		boxes.meta = moved( ctx, off.meta, { x: 66, y: rule - 6, w: 950, h: 1294 - rule + 6 }, function () {
+			fillBox( ctx, 66, rule, 950, 1, 'rgba(248,245,236,0.28)' );
+			drawText( ctx, upper( d.author ), 66, baselineIn( am, metaTop + ( metaH - 28 * 1.1 ) / 2, 28 * 1.1 ), { font: authorFont, color: CAT_TEXT, ls: 4.48 } );
+			if ( total > 1 ) {
+				var ctext = pad2( d.page ) + ' / ' + pad2( total ) + ' ';
+				var cw = measurer( ctx, counterFont, 3.08 )( ctext );
+				var arrow = 20;
+				var cx = 1016 - cw - arrow;
+				var cb = baselineIn( cm, metaTop + ( metaH - cm.h ) / 2, cm.h );
+				drawText( ctx, ctext, cx, cb, { font: counterFont, color: cat.accent, ls: 3.08 } );
+				var ay = cb - 22 * 0.34;
+				ctx.save();
+				ctx.strokeStyle = cat.accent;
+				ctx.lineWidth = 2;
+				ctx.lineCap = 'round';
+				ctx.lineJoin = 'round';
+				ctx.beginPath();
+				ctx.moveTo( cx + cw, ay );
+				ctx.lineTo( cx + cw + arrow - 2, ay );
+				ctx.moveTo( cx + cw + arrow - 8, ay - 5 );
+				ctx.lineTo( cx + cw + arrow - 2, ay );
+				ctx.lineTo( cx + cw + arrow - 8, ay + 5 );
+				ctx.stroke();
+				ctx.restore();
+			}
+		} );
 
 		var titleBottom = rule - 32;
+		var manual = d.titleSize > 0 ? d.titleSize : 0;
 		var tfit = fitText( {
 			text: d.title,
-			size: 62,
-			min: 34,
+			size: manual || 62,
+			min: manual || 34,
 			step: 1.5,
 			width: 950,
 			lineHeight: 1.15,
 			maxHeight: 440,
+			noClip: !! manual,
 			extra: function ( s ) {
 				var fm = metrics( ctx, '700 ' + s + 'px ' + FONT.serif );
 				return ( Math.round( fm.a ) + Math.round( fm.d ) - s * 1.15 ) / 2;
@@ -369,17 +402,36 @@
 		var tm = metrics( ctx, tfont );
 		var tlh = tfit.size * 1.15;
 		var ttop = titleBottom - tfit.height;
-		tfit.lines.forEach( function ( line, i ) {
-			drawText( ctx, line, 66, baselineIn( tm, ttop + i * tlh, tlh ), { font: tfont, color: '#F8F5EC', ls: -0.018 * tfit.size, shadow: { y: 4, blur: 24, color: 'rgba(0,0,0,0.55)' } } );
+		boxes.title = moved( ctx, off.title, { x: 66, y: ttop - 29, w: 950, h: tfit.height + 29 }, function () {
+			tfit.lines.forEach( function ( line, i ) {
+				drawText( ctx, line, 66, baselineIn( tm, ttop + i * tlh, tlh ), { font: tfont, color: '#F8F5EC', ls: -0.018 * tfit.size, shadow: { y: 4, blur: 24, color: 'rgba(0,0,0,0.55)' } } );
+			} );
+			fillBox( ctx, 66, ttop - 24 - 5, 84, 5, cat.accent );
 		} );
-		fillBox( ctx, 66, ttop - 24 - 5, 84, 5, cat.accent );
-		return { titleSize: tfit.size, overflow: tfit.overflow };
+		return { titleSize: tfit.size, overflow: tfit.overflow, boxes: boxes };
+	}
+
+	/** Puts the photo and the overlay together on one canvas (the live preview; exports use renderCover directly). */
+	function composeCover( canvas, photo, overlay ) {
+		if ( canvas.width !== overlay.width || canvas.height !== overlay.height ) {
+			canvas.width = overlay.width;
+			canvas.height = overlay.height;
+		}
+		var ctx = canvas.getContext( '2d' );
+		ctx.fillStyle = '#0D0D0C';
+		ctx.fillRect( 0, 0, canvas.width, canvas.height );
+		if ( photo ) {
+			ctx.drawImage( photo, 0, 0, canvas.width, canvas.height );
+		}
+		ctx.drawImage( overlay, 0, 0 );
 	}
 
 	/* ---------- Quote card ---------- */
 
 	function renderSpot( canvas, d ) {
-		var ctx = setup( canvas );
+		var ctx = setup( canvas, d.scale );
+		var off = d.offsets || {};
+		var boxes = {};
 		var cat = d.category;
 		var icon = d.icons[ cat.icon ] || d.icons.pen;
 		var ink = '#141414';
@@ -387,14 +439,16 @@
 		ctx.fillStyle = PAPER;
 		ctx.fillRect( 0, 0, W, H );
 
+		var manual = d.textSize > 0 ? d.textSize : 0;
 		var fit = fitText( {
 			text: d.spot,
-			size: 38,
-			min: 26,
+			size: manual || 38,
+			min: manual || 26,
 			step: 1.5,
 			width: 928,
 			lineHeight: 1.56,
 			maxHeight: 980,
+			noClip: !! manual,
 			measureFor: function ( s ) {
 				return measurer( ctx, '400 ' + s + 'px ' + FONT.serif, 0 );
 			}
@@ -403,8 +457,10 @@
 		var sm = metrics( ctx, sfont );
 		var slh = fit.size * 1.56;
 		var stop = 680 - fit.height / 2;
-		fit.lines.forEach( function ( line, i ) {
-			drawText( ctx, line, 76, baselineIn( sm, stop + i * slh, slh ), { font: sfont, color: ink, ls: 0 } );
+		boxes.text = moved( ctx, off.text, { x: 76, y: stop, w: 928, h: fit.height }, function () {
+			fit.lines.forEach( function ( line, i ) {
+				drawText( ctx, line, 76, baselineIn( sm, stop + i * slh, slh ), { font: sfont, color: ink, ls: 0 } );
+			} );
 		} );
 
 		if ( d.frameMask ) {
@@ -458,7 +514,7 @@
 		var cyTop = 1346 - cbox;
 		fillBox( ctx, cx, cyTop, cw, cbox, PAPER );
 		drawText( ctx, '”', cx + 18, baselineIn( qm, cyTop + 20, 168 * 0.42 ), { font: qfont, color: ink, ls: 0 } );
-		return { textSize: fit.size, overflow: fit.overflow };
+		return { textSize: fit.size, overflow: fit.overflow, boxes: boxes };
 	}
 
 	function roundRect( ctx, x, y, w, h, r ) {
@@ -766,7 +822,7 @@
 		W: W, H: H, SCALE: SCALE, PRESETS: PRESETS,
 		normalize: normalize, pieces: pieces, wrapLines: wrapLines, fitText: fitText, cropRect: cropRect, normView: normView,
 		bestWindow: bestWindow, autoFocus: autoFocus,
-		renderCover: renderCover, renderSpot: renderSpot, preparePhoto: preparePhoto,
+		renderCover: renderCover, composeCover: composeCover, renderSpot: renderSpot, preparePhoto: preparePhoto,
 		ensureFonts: ensureFonts, loadImage: loadImage
 	};
 } ) );

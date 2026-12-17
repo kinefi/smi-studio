@@ -34,19 +34,13 @@
 		} );
 	}
 
-	function preview( row ) {
-		var holder = row.querySelector( '.smi-icon-preview' );
-		var icon = cfg.icons[ field( row, 'icon' ).value ];
-		holder.textContent = '';
-		if ( ! icon ) {
-			return;
-		}
+	function iconSvg( icon, color, size ) {
 		var svg = document.createElementNS( SVG, 'svg' );
 		svg.setAttribute( 'viewBox', '0 0 24 24' );
-		svg.setAttribute( 'width', '22' );
-		svg.setAttribute( 'height', '22' );
+		svg.setAttribute( 'width', String( size ) );
+		svg.setAttribute( 'height', String( size ) );
 		svg.setAttribute( 'fill', 'none' );
-		svg.setAttribute( 'stroke', field( row, 'color' ).value );
+		svg.setAttribute( 'stroke', color );
 		svg.setAttribute( 'stroke-width', String( icon.stroke ) );
 		svg.setAttribute( 'stroke-linecap', 'round' );
 		svg.setAttribute( 'stroke-linejoin', 'round' );
@@ -55,7 +49,94 @@
 			path.setAttribute( 'd', d );
 			svg.appendChild( path );
 		} );
-		holder.appendChild( svg );
+		return svg;
+	}
+
+	function preview( row ) {
+		var holder = row.querySelector( '.smi-icon-preview' );
+		var icon = cfg.icons[ field( row, 'icon' ).value ];
+		holder.textContent = '';
+		if ( icon ) {
+			holder.appendChild( iconSvg( icon, field( row, 'color' ).value, 22 ) );
+		}
+	}
+
+	/* Icon picker: one shared dialog with a search box and a grid of the bundled icons. */
+	var picker = null;
+	var pickerRow = null;
+
+	function closePicker() {
+		if ( picker ) {
+			picker.remove();
+			picker = null;
+			document.removeEventListener( 'keydown', onPickerKey );
+		}
+	}
+
+	function onPickerKey( e ) {
+		if ( e.key === 'Escape' ) {
+			closePicker();
+		}
+	}
+
+	function openPicker( row ) {
+		closePicker();
+		pickerRow = row;
+		var current = field( row, 'icon' ).value;
+		var search = document.createElement( 'input' );
+		search.type = 'search';
+		search.className = 'regular-text';
+		search.placeholder = cfg.i18n.searchIcons;
+		var grid = document.createElement( 'div' );
+		grid.className = 'smi-picker-grid';
+		Object.keys( cfg.icons ).sort().forEach( function ( key ) {
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = 'smi-picker-item' + ( key === current ? ' is-active' : '' );
+			b.title = key;
+			b.setAttribute( 'data-key', key );
+			b.setAttribute( 'aria-label', key );
+			b.appendChild( iconSvg( cfg.icons[ key ], '#1d2327', 26 ) );
+			grid.appendChild( b );
+		} );
+		var close = document.createElement( 'button' );
+		close.type = 'button';
+		close.className = 'button';
+		close.textContent = cfg.i18n.close;
+		var box = document.createElement( 'div' );
+		box.className = 'smi-picker-box';
+		box.setAttribute( 'role', 'dialog' );
+		box.setAttribute( 'aria-label', cfg.i18n.pickIcon );
+		box.appendChild( search );
+		box.appendChild( grid );
+		box.appendChild( close );
+		picker = document.createElement( 'div' );
+		picker.className = 'smi-picker';
+		picker.appendChild( box );
+		document.body.appendChild( picker );
+		document.addEventListener( 'keydown', onPickerKey );
+		search.focus();
+
+		search.addEventListener( 'input', function () {
+			var q = search.value.trim().toLowerCase();
+			Array.prototype.forEach.call( grid.children, function ( b ) {
+				b.hidden = q !== '' && b.getAttribute( 'data-key' ).indexOf( q ) === -1;
+			} );
+		} );
+		grid.addEventListener( 'click', function ( e ) {
+			var b = e.target.closest( '.smi-picker-item' );
+			if ( b && pickerRow ) {
+				field( pickerRow, 'icon' ).value = b.getAttribute( 'data-key' );
+				preview( pickerRow );
+				closePicker();
+			}
+		} );
+		close.addEventListener( 'click', closePicker );
+		picker.addEventListener( 'click', function ( e ) {
+			if ( e.target === picker ) {
+				closePicker();
+			}
+		} );
 	}
 
 	function addRow( values ) {
@@ -86,6 +167,10 @@
 	body.addEventListener( 'click', function ( e ) {
 		var row = e.target.closest( '.smi-cat-row' );
 		if ( ! row ) {
+			return;
+		}
+		if ( e.target.closest( '.smi-icon-btn' ) ) {
+			openPicker( row );
 			return;
 		}
 		if ( e.target.closest( '.smi-remove' ) ) {

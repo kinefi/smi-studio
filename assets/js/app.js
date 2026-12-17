@@ -20,6 +20,7 @@
 
 	var state = {
 		catIdx: 0, title: '', author: cfg.byline || '', view: { fx: 0.5, fy: 0.5, zoom: 1, mode: 'cover' },
+		sizes: { title: 0, spots: [ 0, 0, 0 ] }, layout: { cover: {}, spots: [ {}, {}, {} ] }, logoVer: 0, boxes: {}, proxy: null,
 		photo: null, photoName: '', logo: null, spots: [ '', '', '' ],
 		candidates: [], tab: 0, post: null
 	};
@@ -75,6 +76,10 @@
 	ui.tabs = el( 'div', { 'class': 'smi-tabs', role: 'tablist' } );
 	ui.canvas = el( 'canvas', { 'class': 'smi-canvas' } );
 	ui.note = el( 'p', { 'class': 'smi-note', role: 'status' } );
+	ui.sizeRange = el( 'input', { type: 'range', min: '28', max: '96', step: '1', value: '40' } );
+	ui.sizeLabel = el( 'span', { 'class': 'smi-hint' } );
+	ui.sizeAuto = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'focusAuto' ) } );
+	ui.resetPos = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'resetPos' ) } );
 	ui.dlOne = el( 'button', { type: 'button', 'class': 'button button-primary', text: t( 'downloadThis' ) } );
 	ui.dlAll = el( 'button', { type: 'button', 'class': 'button', text: t( 'downloadAll' ) } );
 
@@ -103,6 +108,7 @@
 	var right = el( 'div', { 'class': 'smi-preview' }, [
 		ui.tabs,
 		el( 'div', { 'class': 'smi-canvas-wrap' }, [ ui.canvas ] ),
+		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'textSize' ) } ), ui.sizeRange, ui.sizeLabel, ui.sizeAuto, ui.resetPos ] ),
 		ui.note,
 		el( 'div', { 'class': 'smi-actions' }, [ ui.dlOne, ui.dlAll ] )
 	] );
@@ -164,19 +170,70 @@
 	} );
 	var zoomTimer = 0;
 
-	/* Drag the cover preview to move the photo */
+	/* Drag on the preview: an element (title, badge, brand, author row, quote text) moves; anywhere else the photo pans. */
 	var drag = null;
+	var COVER_ELEMENTS = [ 'title', 'badge', 'brand', 'meta' ];
+
+	function activeIndices() {
+		var r = [];
+		state.spots.forEach( function ( sp, i ) {
+			if ( sp.replace( /\s+/g, ' ' ).trim() ) {
+				r.push( i );
+			}
+		} );
+		return r;
+	}
+
+	function layoutFor( tab ) {
+		return tab === 0 ? state.layout.cover : state.layout.spots[ activeIndices()[ tab - 1 ] ] || {};
+	}
+
+	function toDesign( e ) {
+		var r = ui.canvas.getBoundingClientRect();
+		return { x: ( e.clientX - r.left ) / r.width * 1080, y: ( e.clientY - r.top ) / r.height * 1350 };
+	}
+
+	function hitElement( p ) {
+		var keys = state.tab === 0 ? COVER_ELEMENTS : [ 'text' ];
+		for ( var i = 0; i < keys.length; i++ ) {
+			var b = state.boxes && state.boxes[ keys[ i ] ];
+			if ( b && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h ) {
+				return keys[ i ];
+			}
+		}
+		return null;
+	}
+
 	ui.canvas.addEventListener( 'pointerdown', function ( e ) {
-		if ( state.tab !== 0 || ! state.photo ) {
+		var p = toDesign( e );
+		var key = hitElement( p );
+		if ( key ) {
+			var cur = layoutFor( state.tab )[ key ] || { x: 0, y: 0 };
+			drag = { kind: 'el', key: key, start: p, ox: cur.x || 0, oy: cur.y || 0, box: state.boxes[ key ], tab: state.tab };
+		} else if ( state.tab === 0 && state.photo ) {
+			drag = { kind: 'photo', x: e.clientX, y: e.clientY, fx: state.view.fx, fy: state.view.fy };
+		} else {
 			return;
 		}
-		drag = { x: e.clientX, y: e.clientY, fx: state.view.fx, fy: state.view.fy };
 		ui.canvas.setPointerCapture( e.pointerId );
 		ui.canvas.classList.add( 'is-dragging' );
 		e.preventDefault();
 	} );
+
 	ui.canvas.addEventListener( 'pointermove', function ( e ) {
 		if ( ! drag ) {
+			ui.canvas.style.cursor = hitElement( toDesign( e ) ) ? 'move' : ( state.tab === 0 && state.photo ? 'grab' : 'default' );
+			return;
+		}
+		if ( drag.kind === 'el' ) {
+			var p = toDesign( e );
+			var b = drag.box;
+			var x0 = b.x - drag.ox;
+			var y0 = b.y - drag.oy;
+			var nx = Math.min( 1020 - x0, Math.max( 60 - b.w - x0, drag.ox + p.x - drag.start.x ) );
+			var ny = Math.min( 1290 - y0, Math.max( 60 - b.h - y0, drag.oy + p.y - drag.start.y ) );
+			layoutFor( drag.tab )[ drag.key ] = { x: Math.round( nx ), y: Math.round( ny ) };
+			redrawSoon();
 			return;
 		}
 		var sw = state.photo.naturalWidth || state.photo.width;
@@ -201,30 +258,76 @@
 		}
 		quickPreview();
 	} );
+
 	function endDrag() {
 		if ( drag ) {
+			var kind = drag.kind;
 			drag = null;
 			ui.canvas.classList.remove( 'is-dragging' );
-			preparePhoto();
+			if ( kind === 'photo' ) {
+				preparePhoto();
+			}
 		}
 	}
 	ui.canvas.addEventListener( 'pointerup', endDrag );
 	ui.canvas.addEventListener( 'pointercancel', endDrag );
 
-	var quickBusy = false;
-	function quickPreview() {
-		if ( ! state.photo || quickBusy ) {
+	var frameBusy = false;
+	function redrawSoon() {
+		if ( frameBusy ) {
 			return;
 		}
-		quickBusy = true;
+		frameBusy = true;
 		requestAnimationFrame( function () {
-			quickBusy = false;
+			frameBusy = false;
+			draw();
+		} );
+	}
+
+	/** Cheap preview while the photo moves: crop from a small copy of the photo, no pixel pass. */
+	function quickPreview() {
+		if ( ! state.photo ) {
+			return;
+		}
+		if ( frameBusy ) {
+			return;
+		}
+		frameBusy = true;
+		requestAnimationFrame( function () {
+			frameBusy = false;
 			if ( state.photo ) {
-				prepared = R.preparePhoto( state.photo, state.view, true );
+				prepared = R.preparePhoto( state.proxy || state.photo, state.view, true );
 				draw();
 			}
 		} );
 	}
+
+	/* Text size and reset */
+	ui.sizeRange.addEventListener( 'input', function () {
+		var v = Number( ui.sizeRange.value );
+		if ( state.tab === 0 ) {
+			state.sizes.title = v;
+		} else {
+			state.sizes.spots[ activeIndices()[ state.tab - 1 ] ] = v;
+		}
+		redrawSoon();
+	} );
+	ui.sizeAuto.addEventListener( 'click', function () {
+		if ( state.tab === 0 ) {
+			state.sizes.title = 0;
+		} else {
+			state.sizes.spots[ activeIndices()[ state.tab - 1 ] ] = 0;
+		}
+		redrawSoon();
+	} );
+	ui.resetPos.addEventListener( 'click', function () {
+		if ( state.tab === 0 ) {
+			state.layout.cover = {};
+		} else {
+			state.layout.spots[ activeIndices()[ state.tab - 1 ] ] = {};
+		}
+		redrawSoon();
+	} );
 
 	/* Spot text areas */
 	var spotAreas = [];
@@ -398,6 +501,8 @@
 			} ), cfg.categories );
 			state.candidates = S.extractSpots( paragraphsOf( ( p.content && p.content.rendered ) || '' ) );
 			state.spots = [ '', '', '' ];
+			state.sizes = { title: 0, spots: [ 0, 0, 0 ] };
+			state.layout = { cover: {}, spots: [ {}, {}, {} ] };
 			ui.title.value = state.title;
 			ui.author.value = state.author;
 			Array.prototype.forEach.call( ui.cats.querySelectorAll( 'input' ), function ( r, i ) {
@@ -422,6 +527,7 @@
 		return promise.then( function ( img ) {
 			state.photo = img;
 			state.photoName = name;
+			state.proxy = makeProxy( img );
 			state.view = { fx: 0.5, fy: 0.5, zoom: 1, mode: 'cover' };
 			ui.zoom.value = '1';
 			markActive();
@@ -437,6 +543,23 @@
 	}
 
 	var prepared = null;
+
+	/** A small copy of the photo for the cheap preview while it is being dragged. */
+	function makeProxy( img ) {
+		var sw = img.naturalWidth || img.width;
+		var sh = img.naturalHeight || img.height;
+		var k = Math.min( 1, 1100 / Math.max( sw, sh ) );
+		if ( k >= 1 ) {
+			return null;
+		}
+		var c = document.createElement( 'canvas' );
+		c.width = Math.max( 1, Math.round( sw * k ) );
+		c.height = Math.max( 1, Math.round( sh * k ) );
+		var x = c.getContext( '2d' );
+		x.imageSmoothingQuality = 'high';
+		x.drawImage( img, 0, 0, c.width, c.height );
+		return c;
+	}
 
 	function preparePhoto() {
 		if ( ! state.photo ) {
@@ -475,12 +598,14 @@
 		if ( ! f ) {
 			state.logoOverride = false;
 			state.logo = null;
+			state.logoVer++;
 			schedule();
 			return;
 		}
 		R.loadImage( URL.createObjectURL( f ), false ).then( function ( img ) {
 			state.logoOverride = true;
 			state.logo = img;
+			state.logoVer++;
 			schedule();
 		} );
 	} );
@@ -515,7 +640,12 @@
 		};
 		if ( kind === 'cover' ) {
 			base.photo = prepared ? prepared.canvas : null;
+			base.offsets = state.layout.cover;
+			base.titleSize = state.sizes.title;
 		} else {
+			var si = activeIndices()[ index - 1 ];
+			base.offsets = state.layout.spots[ si ] || {};
+			base.textSize = state.sizes.spots[ si ] || 0;
 			base.spot = activeSpots()[ index - 1 ];
 			base.shortTitle = S.shortenTitle( base.title );
 			base.frameMask = frameMask;
@@ -523,9 +653,41 @@
 		return base;
 	}
 
-	function drawInto( canvas, index ) {
+	function drawInto( canvas, index, scale ) {
 		var total = 1 + activeSpots().length;
-		return index === 0 ? R.renderCover( canvas, data( 'cover', 0, total ) ) : R.renderSpot( canvas, data( 'spot', index, total ) );
+		var d = data( index === 0 ? 'cover' : 'spot', index, total );
+		if ( scale ) {
+			d.scale = scale;
+		}
+		return index === 0 ? R.renderCover( canvas, d ) : R.renderSpot( canvas, d );
+	}
+
+	/* The cover's overlay (everything above the photo) is drawn once per change; moving the photo only recomposes. */
+	var overlay = { key: '', canvas: document.createElement( 'canvas' ), res: null };
+
+	function drawCover() {
+		var key = JSON.stringify( [ state.catIdx, state.title, state.author, state.sizes.title, state.layout.cover, activeSpots().length, state.logoVer ] );
+		if ( overlay.key !== key ) {
+			var d = data( 'cover', 0, 1 + activeSpots().length );
+			d.layer = 'overlay';
+			d.scale = 1;
+			d.photo = null;
+			overlay.res = R.renderCover( overlay.canvas, d );
+			overlay.key = key;
+		}
+		R.composeCover( ui.canvas, prepared ? prepared.canvas : null, overlay.canvas );
+		return overlay.res;
+	}
+
+	function syncSizeUi( res ) {
+		var cover = state.tab === 0;
+		var idx = activeIndices()[ state.tab - 1 ];
+		var cur = cover ? state.sizes.title : ( state.sizes.spots[ idx ] || 0 );
+		var shown = Math.round( cover ? res.titleSize : res.textSize );
+		ui.sizeRange.min = cover ? '28' : '20';
+		ui.sizeRange.max = cover ? '96' : '64';
+		ui.sizeRange.value = String( shown );
+		ui.sizeLabel.textContent = cur ? cur + ' px' : t( 'focusAuto' ) + ' (' + shown + ' px)';
 	}
 
 	function renderTabs() {
@@ -549,7 +711,11 @@
 	function draw() {
 		renderTabs();
 		var notes = [];
-		var res = drawInto( ui.canvas, state.tab );
+		var res = state.tab === 0 ? drawCover() : drawInto( ui.canvas, state.tab, 1 );
+		state.boxes = ( res && res.boxes ) || {};
+		if ( res ) {
+			syncSizeUi( res );
+		}
 		if ( res && res.overflow ) {
 			notes.push( t( 'overflow' ) );
 		}
@@ -562,7 +728,10 @@
 	function schedule() {
 		clearTimeout( timer );
 		timer = setTimeout( function () {
-			R.ensureFonts( state.title + ' ' + state.spots.join( ' ' ) + ' ' + state.author + ' ' + cfg.brand ).then( draw );
+			R.ensureFonts( state.title + ' ' + state.spots.join( ' ' ) + ' ' + state.author + ' ' + cfg.brand ).then( function () {
+				overlay.key = '';
+				draw();
+			} );
 		}, 120 );
 	}
 
@@ -663,6 +832,7 @@
 		R.loadImage( cfg.logoUrl, true ).then( function ( img ) {
 			if ( ! state.logoOverride ) {
 				state.logo = img;
+				state.logoVer++;
 				schedule();
 			}
 		} ).catch( function () {} );

@@ -165,21 +165,45 @@ final readonly class Categories {
 
 			$icon = (string) ( $row['icon'] ?? '' );
 			$seen[ $slug ] = true;
-			$out[]         = self::row( $slug, $name, $color, $accent, $tint, isset( self::ICONS[ $icon ] ) ? $icon : 'pen' );
+			$out[]         = self::row( $slug, $name, $color, $accent, $tint, isset( self::icons()[ $icon ] ) ? $icon : 'pen' );
 		}
 
 		return $out;
 	}
 
-	/** @return array<string, string> Icon key => name shown in the settings. */
-	public static function icon_labels(): array {
-		return [
-			'pen'       => __( 'Dolma kalem', 'smi-studio' ),
-			'newspaper' => __( 'Gazete', 'smi-studio' ),
-			'globe'     => __( 'Dünya', 'smi-studio' ),
-			'people'    => __( 'Konuşma', 'smi-studio' ),
-			'layers'    => __( 'Katmanlar', 'smi-studio' ),
-		];
+	/**
+	 * Every icon that can be chosen: the bundled Lucide set plus the five built-in ones (which win on a name clash).
+	 *
+	 * @return array<string, array{stroke: float, paths: array<int, string>}>
+	 */
+	public static function icons(): array {
+		static $all = null;
+		if ( null === $all ) {
+			$all = [];
+			$lucide = require SMI_PLUGIN_DIR . 'includes/lucide-icons.php';
+			foreach ( $lucide as $key => $paths ) {
+				$all[ $key ] = [ 'stroke' => 1.8, 'paths' => $paths ];
+			}
+			$all = array_merge( $all, self::ICONS );
+		}
+		return $all;
+	}
+
+	/**
+	 * Only the icons the given templates use (the studio does not need the whole set).
+	 *
+	 * @param array<int, array<string, string>> $categories Templates.
+	 * @return array<string, array{stroke: float, paths: array<int, string>}>
+	 */
+	public static function icons_for( array $categories ): array {
+		$all = self::icons();
+		$out = [ 'pen' => $all['pen'] ];
+		foreach ( $categories as $category ) {
+			if ( isset( $all[ $category['icon'] ] ) ) {
+				$out[ $category['icon'] ] = $all[ $category['icon'] ];
+			}
+		}
+		return $out;
 	}
 
 	/** A dark overlay of the category colour (a quarter of its brightness, 46% opaque). */

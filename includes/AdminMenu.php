@@ -232,12 +232,10 @@ final class AdminMenu {
 			<td><input type="color" name="<?php echo esc_attr( $name ); ?>[color]" value="<?php echo esc_attr( $category['color'] ); ?>" aria-label="<?php esc_attr_e( 'Renk', 'smi-studio' ); ?>"></td>
 			<td><input type="color" name="<?php echo esc_attr( $name ); ?>[accent]" value="<?php echo esc_attr( $category['accent'] ); ?>" aria-label="<?php esc_attr_e( 'Vurgu', 'smi-studio' ); ?>"></td>
 			<td>
-				<select name="<?php echo esc_attr( $name ); ?>[icon]" aria-label="<?php esc_attr_e( 'İkon', 'smi-studio' ); ?>">
-					<?php foreach ( Categories::icon_labels() as $icon => $label ) : ?>
-						<option value="<?php echo esc_attr( $icon ); ?>" <?php selected( $category['icon'], $icon ); ?>><?php echo esc_html( $label ); ?></option>
-					<?php endforeach; ?>
-				</select>
+				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[icon]" value="<?php echo esc_attr( $category['icon'] ); ?>">
+				<button type="button" class="button smi-icon-btn" aria-haspopup="dialog" aria-label="<?php esc_attr_e( 'İkon seç', 'smi-studio' ); ?>">
 				<span class="smi-icon-preview" aria-hidden="true"></span>
+				</button>
 			</td>
 			<td class="smi-row-actions">
 				<button type="button" class="button-link smi-up" title="<?php esc_attr_e( 'Yukarı taşı', 'smi-studio' ); ?>">↑</button>

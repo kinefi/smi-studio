@@ -79,17 +79,9 @@ msgstr "Use this logo"
 msgid "Bu sayfaya erişim izniniz yok."
 msgstr "You are not allowed to access this page."
 
-#: includes/Categories.php
-msgid "Dolma kalem"
-msgstr "Fountain pen"
-
 #: includes/Assets.php
 msgid "Dosya okunamadı. Dışa aktardığınız bir şablon dosyası seçin."
 msgstr "The file could not be read. Choose a template file you exported."
-
-#: includes/Categories.php
-msgid "Dünya"
-msgstr "Globe"
 
 #: includes/AdminMenu.php
 msgid "Eklenti silinirken"
@@ -110,14 +102,6 @@ msgstr "Preparing the photo…"
 #: includes/Assets.php
 msgid "Fotoğraf yükle"
 msgstr "Upload a photo"
-
-#: includes/Assets.php
-msgid "Fotoğrafı kaydırmak için kapak önizlemesini fare veya parmakla sürükleyin."
-msgstr "Drag the cover preview with the mouse or your finger to move the photo."
-
-#: includes/Categories.php
-msgid "Gazete"
-msgstr "Newspaper"
 
 #: includes/AdminMenu.php includes/Categories.php
 msgid "Genel"
@@ -159,6 +143,10 @@ msgstr "Cover"
 msgid "Kapak için bir fotoğraf seçin."
 msgstr "Choose a photo for the cover."
 
+#: includes/Assets.php
+msgid "Kapat"
+msgstr "Close"
+
 #: includes/AdminMenu.php
 msgid "Kapağın sağ üst köşesinde görünür. Varsayılan olarak sitenin adı kullanılır. Boş bırakırsanız hiçbir şey yazılmaz."
 msgstr "Shown in the top right corner of the cover. The site name is used by default. Leave it empty to show nothing."
@@ -183,13 +171,9 @@ msgstr "Add category"
 msgid "Kategori şablonları"
 msgstr "Category templates"
 
-#: includes/Categories.php
-msgid "Katmanlar"
-msgstr "Layers"
-
-#: includes/Categories.php
-msgid "Konuşma"
-msgstr "Speech"
+#: includes/Assets.php
+msgid "Konumları sıfırla"
+msgstr "Reset positions"
 
 #: includes/Assets.php
 msgid "Kullan"
@@ -320,6 +304,10 @@ msgid "Yazı başlığında ara…"
 msgstr "Search post titles…"
 
 #: includes/Assets.php
+msgid "Yazı boyutu"
+msgstr "Text size"
+
+#: includes/Assets.php
 msgid "Yazı yüklendi."
 msgstr "Post loaded."
 
@@ -380,6 +368,10 @@ msgid "Öne çıkan görsel okunamadı (başka bir adresten sunuluyor olabilir).
 msgstr "The featured image could not be read (it may be served from another address). Upload the photo by hand."
 
 #: includes/Assets.php
+msgid "Önizlemede fotoğrafı sürükleyerek kaydırın; başlık, rozet, marka, yazar satırı ve alıntı metnini sürükleyerek taşıyın."
+msgstr "Drag the preview to move the photo; drag the title, badge, brand, author row or quote text to move them."
+
+#: includes/Assets.php
 msgid "Özel"
 msgstr "Private"
 
@@ -394,6 +386,14 @@ msgstr "All three spots are filled. Remove one first."
 #: includes/AdminMenu.php
 msgid "İkon"
 msgstr "Icon"
+
+#: includes/Assets.php
+msgid "İkon ara (İngilizce ad)…"
+msgstr "Search icons (English name)…"
+
+#: includes/AdminMenu.php includes/Assets.php
+msgid "İkon seç"
+msgstr "Choose icon"
 
 #: includes/Assets.php
 msgid "İncelemede"

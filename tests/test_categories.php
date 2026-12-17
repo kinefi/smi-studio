@@ -57,3 +57,15 @@ update_option( Categories::OPTION_KEY, array( array( 'name' => 'Tek', 'color' =>
 check( 1 === count( Categories::all() ) && 'tek' === Categories::all()[0]['slug'], 'saved list is used' );
 update_option( Categories::OPTION_KEY, array( array( 'name' => '', 'color' => 'x' ) ) );
 check( 'genel' === Categories::all()[0]['slug'], 'an unusable saved list falls back to the defaults' );
+
+// Lucide library: bundled, merged with the built-in icons, usable as a template icon.
+$icons = Categories::icons();
+check( count( $icons ) > 90 && isset( $icons['pen'], $icons['quote'], $icons['people'] ), 'icon library is bundled' );
+check( $icons['pen']['paths'] === Categories::ICONS['pen']['paths'], 'built-in icons win on a name clash' );
+foreach ( $icons as $key => $icon ) {
+	check( ! array_filter( $icon['paths'], static fn( $p ) => ! preg_match( '/^[Mm][\d\s.,a-zA-Z\-]+$/', $p ) ), "icon $key paths are plain path data" );
+}
+check( 'quote' === Categories::sanitize( array( array( 'name' => 'A', 'color' => '#fff', 'accent' => '#000', 'icon' => 'quote' ) ) )[0]['icon'], 'a Lucide icon is accepted' );
+check( 'pen' === Categories::sanitize( array( array( 'name' => 'A', 'color' => '#fff', 'accent' => '#000', 'icon' => '../x' ) ) )[0]['icon'], 'an unknown icon falls back' );
+$used = Categories::icons_for( array( array( 'icon' => 'quote' ) ) );
+check( array( 'pen', 'quote' ) === array_keys( $used ), 'studio gets only the icons in use' );

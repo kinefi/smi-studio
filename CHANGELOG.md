@@ -3,6 +3,17 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-17
+
+### Added
+- **Text size.** A size slider under the preview sets the cover title or the quote text of the card being viewed; **Auto** goes back to the automatic fit. A manual size is never shrunk; the studio warns when the text no longer fits.
+- **Movable elements.** Drag the title, category badge, brand/logo or author row on the cover, and the quote text on a spot card; **Reset positions** puts them back. Dragging anywhere else on the cover still moves the photo.
+- **Lucide icon library** (105 icons, ISC licence, bundled; see `assets/icons-LICENSE.txt`) with a searchable icon picker in the template settings. The five original icons stay available. `tools/build-lucide.py` regenerates the data from the `lucide-static` package.
+- **Spot ranking.** Quote suggestions are now ordered by how well they work as a card: quoted speech, self-contained paragraphs, a length near the middle of the range, a turn of argument and passages near the start or end rank higher; link-heavy or number-heavy passages rank lower, and overlapping suggestions from one paragraph are dropped.
+
+### Changed
+- **Smoother preview.** The cover is drawn in two layers (photo and overlay); moving the photo or an element only redraws what changed, from a small copy of the photo while dragging, and the preview is drawn at 1080×1350 (downloads stay 2160×2700).
+
 ## [1.3.0] - 2026-12-17
 
 ### Added

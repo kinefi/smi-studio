@@ -72,12 +72,26 @@ test( 'extractSpots builds sentence groups from long paragraphs and caps the lis
 	const sentence = para( 140, 'cumle' ) + '.';
 	const long = [ sentence, sentence, sentence, sentence ].join( ' ' );
 	const spots = S.extractSpots( [ long ] );
-	assert.ok( spots.length >= 2 && spots.every( ( s ) => s.length >= 250 && s.length <= 500 && long.includes( s ) ) );
+	assert.ok( spots.length >= 1 && spots.every( ( s ) => s.length >= 250 && s.length <= 500 && long.includes( s ) ) );
 	const many = [];
 	for ( let i = 0; i < 20; i++ ) {
 		many.push( para( 260, 'p' + i + 'x' ) );
 	}
 	assert.equal( S.extractSpots( many ).length, 12 );
+} );
+
+test( 'extractSpots puts the strongest passages first and drops overlapping ones', () => {
+	const plain = para( 380, 'duz' ) + '.';
+	const link = 'Ayrıntılar için https://ornek.com/bir/iki adresine bakın ' + para( 300, 'baglanti' ) + '.';
+	const quoted = '“' + para( 380, 'soz' ) + '.”';
+	const spots = S.extractSpots( [ plain, plain.replace( /duz/g, 'orta' ), link, quoted, plain.replace( /duz/g, 'son' ) ] );
+	assert.equal( spots[ 0 ], quoted, 'quoted speech wins' );
+	assert.equal( spots[ spots.length - 1 ], link, 'a link-heavy passage is last' );
+	const sentence = para( 140, 'cumle' ) + '.';
+	const long = [ sentence, sentence + 'x', sentence + 'y', sentence + 'z' ].join( ' ' );
+	const groups = S.extractSpots( [ long ] );
+	assert.ok( groups.length >= 1 && groups.length <= 2 && ( groups.length === 1 || ! groups[ 1 ].includes( groups[ 0 ].slice( 0, 30 ) ) ), 'groups from one paragraph do not overlap' );
+	assert.ok( S.scoreSpot( quoted, 3, 5, true ) > S.scoreSpot( plain, 3, 5, true ) );
 } );
 
 test( 'matchCategory maps post categories to template categories', () => {

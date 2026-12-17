@@ -57,18 +57,19 @@
 	 * consecutive sentences of a longer paragraph. At most 12. Captions and sub-headings are skipped.
 	 */
 	function extractSpots( paragraphs ) {
-		var out = [];
+		var cands = [];
 		var seen = {};
+		var total = paragraphs.length;
 
-		function add( text ) {
+		function add( text, pi, from, to, whole ) {
 			var cleaned = String( text ).split( /\s+/ ).filter( Boolean ).join( ' ' );
 			if ( cleaned.length >= SPOT_MIN && cleaned.length <= SPOT_MAX && ! seen[ cleaned ] ) {
 				seen[ cleaned ] = true;
-				out.push( cleaned );
+				cands.push( { text: cleaned, pi: pi, from: from, to: to, whole: whole, order: cands.length, score: scoreSpot( cleaned, pi, total, whole ) } );
 			}
 		}
 
-		paragraphs.forEach( function ( raw ) {
+		paragraphs.forEach( function ( raw, pi ) {
 			var p = String( raw ).trim();
 			if ( SKIP_PREFIX.test( p ) ) {
 				return;
@@ -77,7 +78,7 @@
 				return;
 			}
 			if ( p.length >= SPOT_MIN && p.length <= SPOT_MAX ) {
-				add( p );
+				add( p, pi, 0, 0, true );
 				return;
 			}
 			if ( p.length > SPOT_MAX ) {
@@ -85,18 +86,87 @@
 					return x.trim();
 				} ).filter( Boolean );
 				sentences.forEach( function ( s1, i ) {
-					add( s1 );
+					add( s1, pi, i, i, false );
 					if ( i + 1 < sentences.length ) {
-						add( s1 + ' ' + sentences[ i + 1 ] );
+						add( s1 + ' ' + sentences[ i + 1 ], pi, i, i + 1, false );
 					}
 					if ( i + 2 < sentences.length ) {
-						add( s1 + ' ' + sentences[ i + 1 ] + ' ' + sentences[ i + 2 ] );
+						add( s1 + ' ' + sentences[ i + 1 ] + ' ' + sentences[ i + 2 ], pi, i, i + 2, false );
 					}
 				} );
 			}
 		} );
 
-		return out.slice( 0, 12 );
+		// Best first; a candidate that shares sentences with a better one is dropped.
+		cands.sort( function ( x, y ) {
+			return y.score - x.score || x.order - y.order;
+		} );
+		var picked = [];
+		cands.forEach( function ( c ) {
+			var clash = picked.some( function ( q ) {
+				return q.pi === c.pi && c.from <= q.to && q.from <= c.to;
+			} );
+			if ( ! clash && picked.length < 12 ) {
+				picked.push( c );
+			}
+		} );
+
+		return picked.map( function ( c ) {
+			return c.text;
+		} );
+	}
+
+	var CONTRAST = /(^|\s)(ama|ancak|fakat|oysa|çünkü|aslında|nitekim|dolayısıyla|sonuç olarak|hiçbir|asla|hiç)(\s|,)/gi;
+	var CONNECTIVE_START = /^(ve|ama|ancak|fakat|çünkü|ayrıca|bununla birlikte|yine de|ise|ki|de|da)\b/i;
+
+	/**
+	 * How well a passage works as a quote card (higher is better): quoted speech, a self-contained paragraph,
+	 * a length near the middle of the range, a turn of argument, and a place near the start or end of the post
+	 * score; link-like text, long numbers, brackets and a start that depends on the previous sentence lose points.
+	 */
+	function scoreSpot( text, pi, total, whole ) {
+		var score = 0;
+		var m;
+		if ( /[“”«»]/.test( text ) || /"[^"]{20,}"/.test( text ) ) {
+			score += 3;
+		}
+		if ( whole ) {
+			score += 1.5;
+		}
+		score += 2 - Math.min( 2, Math.abs( text.length - 380 ) / 60 );
+		var hits = 0;
+		CONTRAST.lastIndex = 0;
+		while ( ( m = CONTRAST.exec( text ) ) && hits < 3 ) {
+			hits++;
+		}
+		score += Math.min( 1.5, hits * 0.75 );
+		if ( /\?/.test( text ) ) {
+			score += 1;
+		}
+		if ( pi <= 1 ) {
+			score += 1;
+		} else if ( total > 3 && pi >= total - 2 ) {
+			score += 0.75;
+		}
+		if ( /https?:\/\/|www\./i.test( text ) ) {
+			score -= 4;
+		}
+		if ( ( text.match( /\d/g ) || [] ).length > 12 ) {
+			score -= 2;
+		}
+		if ( ( text.match( /[()\[\]]/g ) || [] ).length > 4 ) {
+			score -= 1;
+		}
+		if ( CONNECTIVE_START.test( text ) ) {
+			score -= 1.5;
+		}
+		if ( /^[a-zçğıöşü]/.test( text ) ) {
+			score -= 2;
+		}
+		if ( ! /[.!?”"»]$/.test( text ) ) {
+			score -= 1;
+		}
+		return score;
 	}
 
 	/** Index of the template category that fits the post's category names (exact slug, then partial); 0 if none. */
@@ -123,5 +193,5 @@
 		return 0;
 	}
 
-	return { slugify: slugify, shortenTitle: shortenTitle, extractSpots: extractSpots, matchCategory: matchCategory, SPOT_MIN: SPOT_MIN, SPOT_MAX: SPOT_MAX };
+	return { slugify: slugify, shortenTitle: shortenTitle, extractSpots: extractSpots, scoreSpot: scoreSpot, matchCategory: matchCategory, SPOT_MIN: SPOT_MIN, SPOT_MAX: SPOT_MAX };
 } ) );

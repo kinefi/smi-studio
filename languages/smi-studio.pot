@@ -79,16 +79,8 @@ msgstr ""
 msgid "Bu sayfaya erişim izniniz yok."
 msgstr ""
 
-#: includes/Categories.php
-msgid "Dolma kalem"
-msgstr ""
-
 #: includes/Assets.php
 msgid "Dosya okunamadı. Dışa aktardığınız bir şablon dosyası seçin."
-msgstr ""
-
-#: includes/Categories.php
-msgid "Dünya"
 msgstr ""
 
 #: includes/AdminMenu.php
@@ -109,14 +101,6 @@ msgstr ""
 
 #: includes/Assets.php
 msgid "Fotoğraf yükle"
-msgstr ""
-
-#: includes/Assets.php
-msgid "Fotoğrafı kaydırmak için kapak önizlemesini fare veya parmakla sürükleyin."
-msgstr ""
-
-#: includes/Categories.php
-msgid "Gazete"
 msgstr ""
 
 #: includes/AdminMenu.php includes/Categories.php
@@ -159,6 +143,10 @@ msgstr ""
 msgid "Kapak için bir fotoğraf seçin."
 msgstr ""
 
+#: includes/Assets.php
+msgid "Kapat"
+msgstr ""
+
 #: includes/AdminMenu.php
 msgid "Kapağın sağ üst köşesinde görünür. Varsayılan olarak sitenin adı kullanılır. Boş bırakırsanız hiçbir şey yazılmaz."
 msgstr ""
@@ -183,12 +171,8 @@ msgstr ""
 msgid "Kategori şablonları"
 msgstr ""
 
-#: includes/Categories.php
-msgid "Katmanlar"
-msgstr ""
-
-#: includes/Categories.php
-msgid "Konuşma"
+#: includes/Assets.php
+msgid "Konumları sıfırla"
 msgstr ""
 
 #: includes/Assets.php
@@ -320,6 +304,10 @@ msgid "Yazı başlığında ara…"
 msgstr ""
 
 #: includes/Assets.php
+msgid "Yazı boyutu"
+msgstr ""
+
+#: includes/Assets.php
 msgid "Yazı yüklendi."
 msgstr ""
 
@@ -380,6 +368,10 @@ msgid "Öne çıkan görsel okunamadı (başka bir adresten sunuluyor olabilir).
 msgstr ""
 
 #: includes/Assets.php
+msgid "Önizlemede fotoğrafı sürükleyerek kaydırın; başlık, rozet, marka, yazar satırı ve alıntı metnini sürükleyerek taşıyın."
+msgstr ""
+
+#: includes/Assets.php
 msgid "Özel"
 msgstr ""
 
@@ -393,6 +385,14 @@ msgstr ""
 
 #: includes/AdminMenu.php
 msgid "İkon"
+msgstr ""
+
+#: includes/Assets.php
+msgid "İkon ara (İngilizce ad)…"
+msgstr ""
+
+#: includes/AdminMenu.php includes/Assets.php
+msgid "İkon seç"
 msgstr ""
 
 #: includes/Assets.php
