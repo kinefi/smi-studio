@@ -380,6 +380,10 @@ msgid "Stüdyoda her yazı için ayrıca değiştirilebilir. Alıntı kartları 
 msgstr ""
 
 #: includes/Assets.php
+msgid "Sıfırla"
+msgstr ""
+
+#: includes/Assets.php
 msgid "Sığdır"
 msgstr ""
 

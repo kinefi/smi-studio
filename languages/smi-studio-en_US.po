@@ -380,6 +380,10 @@ msgid "Stüdyoda her yazı için ayrıca değiştirilebilir. Alıntı kartları 
 msgstr "It can still be changed per post in the studio. Quote cards are always 1080×1350 (4:5)."
 
 #: includes/Assets.php
+msgid "Sıfırla"
+msgstr "Reset"
+
+#: includes/Assets.php
 msgid "Sığdır"
 msgstr "Fit"
 

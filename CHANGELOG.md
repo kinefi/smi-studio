@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.8.2] - 2026-12-18
+
+### Changed
+- The text-size button next to the size slider is now called **Reset** (it still returns to the automatic fit, which depends on the text length), and **All texts** and **Label texts** got their own **Reset** buttons in the studio and in the layout editor.
+
 ## [1.8.1] - 2026-12-18
 
 ### Added

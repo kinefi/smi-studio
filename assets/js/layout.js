@@ -113,7 +113,10 @@
 		range.type = 'range';
 		range.step = '1';
 		var rangeLabel = el( 'span', 'smi-hint' );
-		var auto = el( 'button', 'button button-small', t( 'focusAuto' ) );
+		var auto = el( 'button', 'button button-small', t( 'resetBtn' ) );
+		var scaleReset = el( 'button', 'button button-small', t( 'resetBtn' ) );
+		var labelReset = el( 'button', 'button button-small', t( 'resetBtn' ) );
+		scaleReset.type = labelReset.type = 'button';
 		var reset = el( 'button', 'button button-small', t( 'resetPos' ) );
 		var save = el( 'button', 'button button-primary', t( 'saveLayout' ) );
 		var cancel = el( 'button', 'button', t( 'cancel' ) );
@@ -146,11 +149,15 @@
 		scaleRange.step = '5';
 		var scaleLabel = el( 'span', 'smi-hint' );
 		var scaleRow = el( 'div', 'smi-sizebar' );
-		[ el( 'span', 'smi-label', t( 'textScale' ) ), scaleRange, scaleLabel ].forEach( function ( n ) {
+		[ el( 'span', 'smi-label', t( 'textScale' ) ), scaleRange, scaleLabel, scaleReset ].forEach( function ( n ) {
 			scaleRow.appendChild( n );
 		} );
 		scaleRange.addEventListener( 'input', function () {
 			layout.scale = Number( scaleRange.value );
+			redraw();
+		} );
+		scaleReset.addEventListener( 'click', function () {
+			delete layout.scale;
 			redraw();
 		} );
 		var labelRange = el( 'input' );
@@ -160,11 +167,15 @@
 		labelRange.step = '5';
 		var labelOut = el( 'span', 'smi-hint' );
 		var labelRow = el( 'div', 'smi-sizebar' );
-		[ el( 'span', 'smi-label', t( 'labelScale' ) ), labelRange, labelOut ].forEach( function ( n ) {
+		[ el( 'span', 'smi-label', t( 'labelScale' ) ), labelRange, labelOut, labelReset ].forEach( function ( n ) {
 			labelRow.appendChild( n );
 		} );
 		labelRange.addEventListener( 'input', function () {
 			layout.labelScale = Number( labelRange.value );
+			redraw();
+		} );
+		labelReset.addEventListener( 'click', function () {
+			delete layout.labelScale;
 			redraw();
 		} );
 		var bar = el( 'div', 'smi-sizebar' );

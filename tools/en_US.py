@@ -133,6 +133,7 @@ T = {
     'SVG çok karmaşık (en fazla 12 şekil ve 200 KB).': 'The SVG is too complex (at most 12 shapes and 200 KB).',
     'Tüm yazılar': 'All texts',
     'Etiket yazıları': 'Label texts',
+    'Sıfırla': 'Reset',
     'Çizim biçimi': 'Drawing style',
     'İkon eklendi. Kaydetmeyi unutmayın.': 'Icon added. Remember to save.',
     'Şablon ayarları': 'Template settings',

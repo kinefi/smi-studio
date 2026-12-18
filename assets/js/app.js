@@ -85,7 +85,9 @@
 	ui.note = el( 'p', { 'class': 'smi-note', role: 'status' } );
 	ui.sizeRange = el( 'input', { type: 'range', min: '28', max: '96', step: '1', value: '40' } );
 	ui.sizeLabel = el( 'span', { 'class': 'smi-hint' } );
-	ui.sizeAuto = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'focusAuto' ) } );
+	ui.sizeAuto = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'resetBtn' ) } );
+	ui.scaleReset = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'resetBtn' ) } );
+	ui.labelReset = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'resetBtn' ) } );
 	ui.scale = el( 'input', { type: 'range', min: '60', max: '140', step: '5', value: '100' } );
 	ui.scaleLabel = el( 'span', { 'class': 'smi-hint' } );
 	ui.tplMsg = el( 'span', { 'class': 'smi-hint', role: 'status' } );
@@ -137,8 +139,8 @@
 		ui.tabs,
 		el( 'div', { 'class': 'smi-canvas-wrap' }, [ ui.canvas ] ),
 		lookBox,
-		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'textScale' ) } ), ui.scale, ui.scaleLabel ] ),
-		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'labelScale' ) } ), ui.label, ui.labelOut ] ),
+		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'textScale' ) } ), ui.scale, ui.scaleLabel, ui.scaleReset ] ),
+		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'labelScale' ) } ), ui.label, ui.labelOut, ui.labelReset ] ),
 		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'textSize' ) } ), ui.sizeRange, ui.sizeLabel, ui.sizeAuto, el( 'label', { 'class': 'smi-move' }, [ ui.moveMode, ' ' + t( 'moveElements' ) ] ), ui.resetPos ] ),
 		el( 'div', { 'class': 'smi-sizebar' }, cfg.canSaveTemplate ? [ ui.saveTpl, el( 'a', { href: cfg.settingsUrl, 'class': 'button button-small', text: t( 'editTemplates' ) } ), ui.tplMsg ] : [] ),
 		ui.note,
@@ -437,6 +439,14 @@
 
 	ui.label.addEventListener( 'input', function () {
 		state.labelScale = Number( ui.label.value );
+		redrawSoon();
+	} );
+	ui.labelReset.addEventListener( 'click', function () {
+		state.labelScale = 0;
+		redrawSoon();
+	} );
+	ui.scaleReset.addEventListener( 'click', function () {
+		state.scale = 0;
 		redrawSoon();
 	} );
 	ui.scale.addEventListener( 'input', function () {
