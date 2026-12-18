@@ -79,6 +79,9 @@
 				out.look[ f[ 0 ] ] = Math.round( v );
 			}
 		} );
+		if ( layout.scale >= 60 && layout.scale <= 140 && Math.round( layout.scale ) !== 100 ) {
+			out.scale = Math.round( layout.scale );
+		}
 		if ( layout.titleSize > 0 ) {
 			out.titleSize = Math.round( layout.titleSize );
 		}
@@ -133,6 +136,20 @@
 				redraw();
 			} );
 		} );
+		var scaleRange = el( 'input' );
+		scaleRange.type = 'range';
+		scaleRange.min = '60';
+		scaleRange.max = '140';
+		scaleRange.step = '5';
+		var scaleLabel = el( 'span', 'smi-hint' );
+		var scaleRow = el( 'div', 'smi-sizebar' );
+		[ el( 'span', 'smi-label', t( 'textScale' ) ), scaleRange, scaleLabel ].forEach( function ( n ) {
+			scaleRow.appendChild( n );
+		} );
+		scaleRange.addEventListener( 'input', function () {
+			layout.scale = Number( scaleRange.value );
+			redraw();
+		} );
 		var bar = el( 'div', 'smi-sizebar' );
 		[ el( 'span', 'smi-label', t( 'textSize' ) ), range, rangeLabel, auto, reset ].forEach( function ( n ) {
 			bar.appendChild( n );
@@ -146,7 +163,7 @@
 		var box = el( 'div', 'smi-picker-box smi-layout-box' );
 		box.setAttribute( 'role', 'dialog' );
 		box.setAttribute( 'aria-label', t( 'editLayout' ) );
-		[ el( 'p', 'smi-hint', t( 'layoutHint' ) ), tabs, canvas, bar, lookBox, foot ].forEach( function ( n ) {
+		[ el( 'p', 'smi-hint', t( 'layoutHint' ) ), tabs, canvas, scaleRow, bar, lookBox, foot ].forEach( function ( n ) {
 			box.appendChild( n );
 		} );
 		var overlay = el( 'div', 'smi-picker' );
@@ -183,6 +200,7 @@
 				d.page = 1;
 				d.offsets = layout.cover;
 				d.titleSize = layout.titleSize || 0;
+				d.sizeScale = layout.scale || 100;
 				res = R.renderCover( canvas, d );
 			} else {
 				d.spot = SAMPLE_SPOT;
@@ -191,10 +209,13 @@
 				d.page = 2;
 				d.offsets = layout.spot;
 				d.textSize = layout.textSize || 0;
+				d.sizeScale = layout.scale || 100;
 				res = R.renderSpot( canvas, d );
 			}
 			boxes = res.boxes || {};
 			lookBox.hidden = tab !== 0;
+			scaleRange.value = String( layout.scale || 100 );
+			scaleLabel.textContent = ( layout.scale || 100 ) + '%';
 			var lk = R.normLook( layout.look );
 			LOOK.forEach( function ( f ) {
 				lookInputs[ f[ 0 ] ].input.value = String( lk[ f[ 0 ] ] );

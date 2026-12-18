@@ -20,7 +20,7 @@
 
 	var state = {
 		catIdx: 0, title: '', author: cfg.byline || '', view: { fx: 0.5, fy: 0.5, zoom: 1, mode: 'cover' },
-		sizes: { title: 0, spots: [ 0, 0, 0 ] }, layout: { cover: {}, spots: [ {}, {}, {} ] }, logoVer: 0, boxes: {}, proxy: null, moveMode: false, look: {},
+		sizes: { title: 0, spots: [ 0, 0, 0 ] }, layout: { cover: {}, spots: [ {}, {}, {} ] }, logoVer: 0, boxes: {}, proxy: null, moveMode: false, look: {}, scale: 0,
 		photo: null, photoName: '', logo: null, spots: [ '', '', '' ],
 		candidates: [], tab: 0, post: null
 	};
@@ -79,6 +79,10 @@
 	ui.sizeRange = el( 'input', { type: 'range', min: '28', max: '96', step: '1', value: '40' } );
 	ui.sizeLabel = el( 'span', { 'class': 'smi-hint' } );
 	ui.sizeAuto = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'focusAuto' ) } );
+	ui.scale = el( 'input', { type: 'range', min: '60', max: '140', step: '5', value: '100' } );
+	ui.scaleLabel = el( 'span', { 'class': 'smi-hint' } );
+	ui.tplMsg = el( 'span', { 'class': 'smi-hint', role: 'status' } );
+	ui.saveTpl = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'saveTemplate' ) } );
 	ui.moveMode = el( 'input', { type: 'checkbox' } );
 	ui.resetPos = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'resetPos' ) } );
 	ui.dlOne = el( 'button', { type: 'button', 'class': 'button button-primary', text: t( 'downloadThis' ) } );
@@ -122,7 +126,9 @@
 		ui.tabs,
 		el( 'div', { 'class': 'smi-canvas-wrap' }, [ ui.canvas ] ),
 		lookBox,
+		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'textScale' ) } ), ui.scale, ui.scaleLabel ] ),
 		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'textSize' ) } ), ui.sizeRange, ui.sizeLabel, ui.sizeAuto, el( 'label', { 'class': 'smi-move' }, [ ui.moveMode, ' ' + t( 'moveElements' ) ] ), ui.resetPos ] ),
+		el( 'div', { 'class': 'smi-sizebar' }, cfg.canSaveTemplate ? [ ui.saveTpl, el( 'a', { href: cfg.settingsUrl, 'class': 'button button-small', text: t( 'editTemplates' ) } ), ui.tplMsg ] : [] ),
 		ui.note,
 		el( 'div', { 'class': 'smi-actions' }, [ ui.dlOne, ui.dlAll ] )
 	] );
@@ -216,6 +222,10 @@
 	/* Cover look: the template's values on top of the defaults, then this post's own changes. */
 	function effLook() {
 		return Object.assign( {}, R.LOOK_DEFAULTS, tplLayout().look || {}, state.look );
+	}
+
+	function effScale() {
+		return state.scale || Number( tplLayout().scale ) || 100;
 	}
 
 	function activeIndices() {
@@ -382,6 +392,53 @@
 		state.look = {};
 		redrawSoon();
 		preparePhoto();
+	} );
+
+	ui.scale.addEventListener( 'input', function () {
+		state.scale = Number( ui.scale.value );
+		redrawSoon();
+	} );
+
+	/* Save the current layout, sizes and look as the template's */
+	ui.saveTpl.addEventListener( 'click', function () {
+		var c = cfg.categories[ state.catIdx ];
+		if ( ! c || ! window.confirm( t( 'saveTemplateConfirm' ).replace( '%s', c.name ) ) ) {
+			return;
+		}
+		var spotTab = state.tab > 0 ? state.tab : ( activeSpots().length ? 1 : 0 );
+		var layout = {
+			cover: effOffsets( 0 ),
+			spot: spotTab ? effOffsets( spotTab ) : ( tplLayout().spot || {} ),
+			titleSize: effSize( 0 ),
+			textSize: spotTab ? effSize( spotTab ) : tplSize( 1 ),
+			look: effLook(),
+			scale: effScale()
+		};
+		ui.saveTpl.disabled = true;
+		fetch( cfg.rest.ns + 'template', {
+			method: 'POST',
+			headers: { 'X-WP-Nonce': cfg.rest.nonce, 'Content-Type': 'application/json' },
+			credentials: 'same-origin',
+			body: JSON.stringify( { slug: c.slug, layout: layout } )
+		} ).then( function ( r ) {
+			if ( ! r.ok ) {
+				throw new Error( String( r.status ) );
+			}
+			return r.json();
+		} ).then( function ( res ) {
+			c.layout = res.layout || {};
+			state.layout = { cover: {}, spots: [ {}, {}, {} ] };
+			state.sizes = { title: 0, spots: [ 0, 0, 0 ] };
+			state.look = {};
+			state.scale = 0;
+			ui.tplMsg.textContent = t( 'templateSaved' );
+			redrawSoon();
+			preparePhoto();
+		} ).catch( function () {
+			ui.tplMsg.textContent = t( 'templateError' );
+		} ).then( function () {
+			ui.saveTpl.disabled = false;
+		} );
 	} );
 
 	/* Text size and reset */
@@ -585,6 +642,7 @@
 			state.spots = [ '', '', '' ];
 			state.sizes = { title: 0, spots: [ 0, 0, 0 ] };
 			state.look = {};
+			state.scale = 0;
 			state.layout = { cover: {}, spots: [ {}, {}, {} ] };
 			ui.title.value = state.title;
 			ui.author.value = state.author;
@@ -725,11 +783,13 @@
 			base.photo = prepared ? prepared.canvas : null;
 			base.offsets = effOffsets( 0 );
 			base.titleSize = effSize( 0 );
+			base.sizeScale = effScale();
 			base.look = effLook();
 		} else {
 			var si = activeIndices()[ index - 1 ];
 			base.offsets = effOffsets( index );
 			base.textSize = effSize( index );
+			base.sizeScale = effScale();
 			base.spot = activeSpots()[ index - 1 ];
 			base.shortTitle = S.shortenTitle( base.title );
 			base.frameMask = frameMask;
@@ -750,7 +810,7 @@
 	var overlay = { key: '', canvas: document.createElement( 'canvas' ), res: null };
 
 	function drawCover() {
-		var key = JSON.stringify( [ state.catIdx, state.title, state.author, effSize( 0 ), effOffsets( 0 ), activeSpots().length, state.logoVer, effLook().dim, effLook().tone ] );
+		var key = JSON.stringify( [ state.catIdx, state.title, state.author, effSize( 0 ), effOffsets( 0 ), activeSpots().length, state.logoVer, effLook().dim, effLook().tone, effScale() ] );
 		if ( overlay.key !== key ) {
 			var d = data( 'cover', 0, 1 + activeSpots().length );
 			d.layer = 'overlay';
@@ -798,6 +858,8 @@
 		var res = state.tab === 0 ? drawCover() : drawInto( ui.canvas, state.tab, 1 );
 		state.boxes = ( res && res.boxes ) || {};
 		syncLookUi();
+		ui.scale.value = String( effScale() );
+		ui.scaleLabel.textContent = effScale() + '%';
 		if ( res ) {
 			syncSizeUi( res );
 		}

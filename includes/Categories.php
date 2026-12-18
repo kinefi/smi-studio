@@ -17,6 +17,12 @@ final readonly class Categories {
 	public const MAX        = 24;
 	public const MAX_OFFSET = 800;
 
+	public const CUSTOM_ICONS_KEY = 'smi_custom_icons';
+	public const MAX_CUSTOM_ICONS = 40;
+
+	/** Size of all texts together, in percent: [ default, min, max ]. */
+	public const TEXT_SCALE = [ 100, 60, 140 ];
+
 	/** Cover look in percent: key => [ default, min, max ]. dim = dark gradients, tone = colour tint, the rest is the photo. */
 	public const LOOK = [
 		'dim'        => [ 100, 0, 150 ],
@@ -187,16 +193,82 @@ final readonly class Categories {
 	 * @return array<string, array{stroke: float, paths: array<int, string>}>
 	 */
 	public static function icons(): array {
-		static $all = null;
-		if ( null === $all ) {
-			$all = [];
-			$lucide = require SMI_PLUGIN_DIR . 'includes/lucide-icons.php';
+		static $builtin = null;
+		if ( null === $builtin ) {
+			$builtin = [];
+			$lucide  = require SMI_PLUGIN_DIR . 'includes/lucide-icons.php';
 			foreach ( $lucide as $key => $paths ) {
-				$all[ $key ] = [ 'stroke' => 1.8, 'paths' => $paths ];
+				$builtin[ $key ] = [ 'stroke' => 1.8, 'paths' => $paths ];
 			}
-			$all = array_merge( $all, self::ICONS );
+			$builtin = array_merge( $builtin, self::ICONS );
 		}
-		return $all;
+		return array_merge( $builtin, self::custom_icons() );
+	}
+
+	/**
+	 * The icons the user uploaded (key "c-…"), already sanitised.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function custom_icons(): array {
+		$saved = get_option( self::CUSTOM_ICONS_KEY, [] );
+		return is_array( $saved ) ? self::sanitize_custom_icons( $saved ) : [];
+	}
+
+	/**
+	 * Keeps only well-formed icons: a "c-…" key, up to 12 plain path-data strings, a stroke width, an optional
+	 * viewBox and a fill flag. Path data may only contain path commands, numbers and separators, so nothing
+	 * executable can be stored. Accepts an array or a JSON string (the settings form posts a string).
+	 *
+	 * @param mixed $input Raw icons.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function sanitize_custom_icons( mixed $input ): array {
+		if ( is_string( $input ) ) {
+			$input = '' === trim( $input ) ? [] : json_decode( $input, true );
+		}
+		if ( ! is_array( $input ) ) {
+			return [];
+		}
+
+		$out = [];
+		foreach ( $input as $key => $icon ) {
+			if ( count( $out ) >= self::MAX_CUSTOM_ICONS ) {
+				break;
+			}
+			$key = is_string( $key ) ? $key : '';
+			if ( ! preg_match( '/^c-[a-z0-9-]{1,30}$/', $key ) || ! is_array( $icon ) || ! is_array( $icon['paths'] ?? null ) ) {
+				continue;
+			}
+
+			$paths = [];
+			foreach ( array_slice( $icon['paths'], 0, 12 ) as $d ) {
+				if ( is_string( $d ) && strlen( $d ) <= 6000 && preg_match( '/^[MmLlHhVvCcSsQqTtAaZz0-9\s.,+\-eE]+$/', $d ) ) {
+					$paths[] = $d;
+				}
+			}
+			if ( [] === $paths ) {
+				continue;
+			}
+
+			$clean = [
+				'stroke' => round( max( 0.1, min( 40.0, (float) ( $icon['stroke'] ?? 1.8 ) ) ), 2 ),
+				'paths'  => $paths,
+			];
+			if ( ! empty( $icon['fill'] ) ) {
+				$clean['fill'] = true;
+			}
+			$vb = $icon['vb'] ?? null;
+			if ( is_array( $vb ) && 4 === count( $vb ) && count( array_filter( $vb, 'is_numeric' ) ) === 4 ) {
+				$vb = array_map( 'floatval', array_values( $vb ) );
+				if ( $vb[2] > 0 && $vb[3] > 0 && $vb[2] <= 10000 && $vb[3] <= 10000 ) {
+					$clean['vb'] = array_map( static fn( $n ) => round( $n, 3 ), $vb );
+				}
+			}
+			$out[ $key ] = $clean;
+		}
+
+		return $out;
 	}
 
 	/**
@@ -270,6 +342,14 @@ final readonly class Categories {
 		}
 		if ( $text >= 20 && $text <= 64 ) {
 			$out['textSize'] = $text;
+		}
+
+		if ( isset( $input['scale'] ) && is_numeric( $input['scale'] ) ) {
+			[ $default, $min, $max ] = self::TEXT_SCALE;
+			$scale                   = max( $min, min( $max, (int) round( (float) $input['scale'] ) ) );
+			if ( $scale !== $default ) {
+				$out['scale'] = $scale;
+			}
 		}
 
 		foreach ( self::LOOK as $key => [ $default, $min, $max ] ) {

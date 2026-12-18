@@ -71,6 +71,30 @@ msgstr "Untitled"
 msgid "Başlığı, rozeti, markayı, yazar satırını (kapakta) ve alıntı metnini (kartta) sürükleyin. Yaptığınız yerleşim, bu kategorideki yazıların başlangıç noktası olur; stüdyoda her yazı için ayrıca değiştirilebilir."
 msgstr "Drag the title, badge, brand and author row (cover) and the quote text (card). The layout you set is the starting point for posts in this category; it can still be changed per post in the studio."
 
+#: includes/AdminMenu.php
+msgid "Bir SVG dosyası yükleyin; yalnızca basit şekiller (yol, daire, dikdörtgen, çizgi, çokgen) okunur, dönüştürme (transform) içeren dosyalar kabul edilmez. Yüklenen ikon yukarıdaki ikon seçicide görünür. Kaydetmeyi unutmayın."
+msgstr "Upload an SVG file; only simple shapes (path, circle, rectangle, line, polygon) are read, and files with transforms are not accepted. The uploaded icon appears in the icon picker above. Remember to save."
+
+#: includes/AdminMenu.php
+msgid "Biçim: dolgu"
+msgstr "Style: filled"
+
+#: includes/AdminMenu.php
+msgid "Biçim: otomatik"
+msgstr "Style: automatic"
+
+#: includes/AdminMenu.php
+msgid "Biçim: çizgi"
+msgstr "Style: outline"
+
+#: includes/Assets.php
+msgid "Bu SVG dönüştürme (transform) içeriyor. Dosyayı tasarım programında \"dönüşümleri yola uygula\" ile dışa aktarıp yeniden deneyin."
+msgstr "This SVG contains transforms. Export it again from your design program with the transforms applied to the paths, then retry."
+
+#: includes/Assets.php
+msgid "Bu dosya geçerli bir SVG değil."
+msgstr "This file is not a valid SVG."
+
 #: includes/Assets.php
 msgid "Bu görseli indir (PNG)"
 msgstr "Download this image (PNG)"
@@ -102,6 +126,10 @@ msgstr "When the plugin is deleted"
 #: includes/Assets.php
 msgid "En fazla %d kategori eklenebilir."
 msgstr "You can add at most %d categories."
+
+#: includes/Assets.php
+msgid "En fazla 40 özel ikon eklenebilir."
+msgstr "You can add at most 40 custom icons."
 
 #: includes/Assets.php
 msgid "Fotoğraf açılamadı."
@@ -195,6 +223,10 @@ msgstr "Add category"
 msgid "Kategori şablonları"
 msgstr "Category templates"
 
+#: includes/AdminMenu.php
+msgid "Kendi ikonlarınız"
+msgstr "Your own icons"
+
 #: includes/Assets.php
 msgid "Kontrast"
 msgstr "Contrast"
@@ -268,10 +300,22 @@ msgid "SMI Studio Ayarları"
 msgstr "SMI Studio Settings"
 
 #: includes/Assets.php
+msgid "SVG içinde okunabilir bir şekil bulunamadı."
+msgstr "No readable shape was found in the SVG."
+
+#: includes/AdminMenu.php
+msgid "SVG yükle"
+msgstr "Upload SVG"
+
+#: includes/Assets.php
+msgid "SVG çok karmaşık (en fazla 12 şekil ve 200 KB)."
+msgstr "The SVG is too complex (at most 12 shapes and 200 KB)."
+
+#: includes/Assets.php
 msgid "Sağ"
 msgstr "Right"
 
-#: includes/AdminMenu.php
+#: includes/AdminMenu.php includes/Assets.php
 msgid "Sil"
 msgstr "Delete"
 
@@ -314,6 +358,10 @@ msgstr "Fit"
 #: includes/Assets.php
 msgid "Taslak"
 msgstr "Draft"
+
+#: includes/Assets.php
+msgid "Tüm yazılar"
+msgstr "All texts"
 
 #: includes/Assets.php
 msgid "Vazgeç"
@@ -407,6 +455,10 @@ msgstr "Scheduled"
 msgid "düşük çözünürlük, görsel yumuşak çıkabilir"
 msgstr "low resolution, the image may look soft"
 
+#: includes/AdminMenu.php
+msgid "Çizim biçimi"
+msgstr "Drawing style"
+
 #: includes/Assets.php
 msgid "Çıkar"
 msgstr "Remove"
@@ -451,6 +503,10 @@ msgstr "Icon"
 msgid "İkon ara (İngilizce ad)…"
 msgstr "Search icons (English name)…"
 
+#: includes/Assets.php
+msgid "İkon eklendi. Kaydetmeyi unutmayın."
+msgstr "Icon added. Remember to save."
+
 #: includes/AdminMenu.php includes/Assets.php
 msgid "İkon seç"
 msgstr "Choose icon"
@@ -476,9 +532,33 @@ msgid "Şablon"
 msgstr "Template"
 
 #: includes/Assets.php
+msgid "Şablon ayarları"
+msgstr "Template settings"
+
+#: includes/RestApi.php
+msgid "Şablon bulunamadı."
+msgstr "Template not found."
+
+#: includes/Assets.php
+msgid "Şablon kaydedildi."
+msgstr "Template saved."
+
+#: includes/Assets.php
+msgid "Şablon kaydedilemedi."
+msgstr "The template could not be saved."
+
+#: includes/Assets.php
+msgid "Şablona kaydet"
+msgstr "Save to template"
+
+#: includes/Assets.php
 msgid "Şablonlar içe aktarıldı. Kaydetmeyi unutmayın."
 msgstr "Templates were imported. Remember to save."
 
 #: includes/AdminMenu.php
 msgid "Şablonları dışa aktar"
 msgstr "Export templates"
+
+#: includes/Assets.php
+msgid "“%s” şablonunun yerleşimi, yazı boyutları ve görünümü bu ayarlarla değiştirilsin mi? Bu kategorideki sonraki yazılar da bu ayarlarla açılır."
+msgstr "Replace the layout, text sizes and look of the “%s” template with these settings? Later posts in this category will open with them too."

@@ -71,6 +71,30 @@ msgstr ""
 msgid "Başlığı, rozeti, markayı, yazar satırını (kapakta) ve alıntı metnini (kartta) sürükleyin. Yaptığınız yerleşim, bu kategorideki yazıların başlangıç noktası olur; stüdyoda her yazı için ayrıca değiştirilebilir."
 msgstr ""
 
+#: includes/AdminMenu.php
+msgid "Bir SVG dosyası yükleyin; yalnızca basit şekiller (yol, daire, dikdörtgen, çizgi, çokgen) okunur, dönüştürme (transform) içeren dosyalar kabul edilmez. Yüklenen ikon yukarıdaki ikon seçicide görünür. Kaydetmeyi unutmayın."
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Biçim: dolgu"
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Biçim: otomatik"
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Biçim: çizgi"
+msgstr ""
+
+#: includes/Assets.php
+msgid "Bu SVG dönüştürme (transform) içeriyor. Dosyayı tasarım programında \"dönüşümleri yola uygula\" ile dışa aktarıp yeniden deneyin."
+msgstr ""
+
+#: includes/Assets.php
+msgid "Bu dosya geçerli bir SVG değil."
+msgstr ""
+
 #: includes/Assets.php
 msgid "Bu görseli indir (PNG)"
 msgstr ""
@@ -101,6 +125,10 @@ msgstr ""
 
 #: includes/Assets.php
 msgid "En fazla %d kategori eklenebilir."
+msgstr ""
+
+#: includes/Assets.php
+msgid "En fazla 40 özel ikon eklenebilir."
 msgstr ""
 
 #: includes/Assets.php
@@ -195,6 +223,10 @@ msgstr ""
 msgid "Kategori şablonları"
 msgstr ""
 
+#: includes/AdminMenu.php
+msgid "Kendi ikonlarınız"
+msgstr ""
+
 #: includes/Assets.php
 msgid "Kontrast"
 msgstr ""
@@ -268,10 +300,22 @@ msgid "SMI Studio Ayarları"
 msgstr ""
 
 #: includes/Assets.php
-msgid "Sağ"
+msgid "SVG içinde okunabilir bir şekil bulunamadı."
 msgstr ""
 
 #: includes/AdminMenu.php
+msgid "SVG yükle"
+msgstr ""
+
+#: includes/Assets.php
+msgid "SVG çok karmaşık (en fazla 12 şekil ve 200 KB)."
+msgstr ""
+
+#: includes/Assets.php
+msgid "Sağ"
+msgstr ""
+
+#: includes/AdminMenu.php includes/Assets.php
 msgid "Sil"
 msgstr ""
 
@@ -313,6 +357,10 @@ msgstr ""
 
 #: includes/Assets.php
 msgid "Taslak"
+msgstr ""
+
+#: includes/Assets.php
+msgid "Tüm yazılar"
 msgstr ""
 
 #: includes/Assets.php
@@ -407,6 +455,10 @@ msgstr ""
 msgid "düşük çözünürlük, görsel yumuşak çıkabilir"
 msgstr ""
 
+#: includes/AdminMenu.php
+msgid "Çizim biçimi"
+msgstr ""
+
 #: includes/Assets.php
 msgid "Çıkar"
 msgstr ""
@@ -451,6 +503,10 @@ msgstr ""
 msgid "İkon ara (İngilizce ad)…"
 msgstr ""
 
+#: includes/Assets.php
+msgid "İkon eklendi. Kaydetmeyi unutmayın."
+msgstr ""
+
 #: includes/AdminMenu.php includes/Assets.php
 msgid "İkon seç"
 msgstr ""
@@ -476,10 +532,34 @@ msgid "Şablon"
 msgstr ""
 
 #: includes/Assets.php
+msgid "Şablon ayarları"
+msgstr ""
+
+#: includes/RestApi.php
+msgid "Şablon bulunamadı."
+msgstr ""
+
+#: includes/Assets.php
+msgid "Şablon kaydedildi."
+msgstr ""
+
+#: includes/Assets.php
+msgid "Şablon kaydedilemedi."
+msgstr ""
+
+#: includes/Assets.php
+msgid "Şablona kaydet"
+msgstr ""
+
+#: includes/Assets.php
 msgid "Şablonlar içe aktarıldı. Kaydetmeyi unutmayın."
 msgstr ""
 
 #: includes/AdminMenu.php
 msgid "Şablonları dışa aktar"
+msgstr ""
+
+#: includes/Assets.php
+msgid "“%s” şablonunun yerleşimi, yazı boyutları ve görünümü bu ayarlarla değiştirilsin mi? Bu kategorideki sonraki yazılar da bu ayarlarla açılır."
 msgstr ""
 

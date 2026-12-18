@@ -72,6 +72,14 @@ final class AdminMenu {
 		);
 		register_setting(
 			self::SETTINGS_GROUP,
+			Categories::CUSTOM_ICONS_KEY,
+			[
+				'type'              => 'array',
+				'sanitize_callback' => [ Categories::class, 'sanitize_custom_icons' ],
+			]
+		);
+		register_setting(
+			self::SETTINGS_GROUP,
 			Categories::OPTION_KEY,
 			[
 				'type'              => 'array',
@@ -209,6 +217,20 @@ final class AdminMenu {
 					<input type="file" id="smi-import" accept="application/json,.json" hidden>
 				</p>
 				<p class="description" id="smi-cat-msg" role="status"></p>
+
+				<h2><?php esc_html_e( 'Kendi ikonlarınız', 'smi-studio' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Bir SVG dosyası yükleyin; yalnızca basit şekiller (yol, daire, dikdörtgen, çizgi, çokgen) okunur, dönüştürme (transform) içeren dosyalar kabul edilmez. Yüklenen ikon yukarıdaki ikon seçicide görünür. Kaydetmeyi unutmayın.', 'smi-studio' ); ?></p>
+				<input type="hidden" id="smi-custom-icons" name="<?php echo esc_attr( Categories::CUSTOM_ICONS_KEY ); ?>" value="<?php echo esc_attr( [] === Categories::custom_icons() ? '' : (string) wp_json_encode( Categories::custom_icons() ) ); ?>">
+				<p class="smi-cat-tools">
+					<label class="button" for="smi-svg-file"><?php esc_html_e( 'SVG yükle', 'smi-studio' ); ?></label>
+					<input type="file" id="smi-svg-file" accept=".svg,image/svg+xml" hidden>
+					<select id="smi-svg-mode" aria-label="<?php esc_attr_e( 'Çizim biçimi', 'smi-studio' ); ?>">
+						<option value="auto"><?php esc_html_e( 'Biçim: otomatik', 'smi-studio' ); ?></option>
+						<option value="stroke"><?php esc_html_e( 'Biçim: çizgi', 'smi-studio' ); ?></option>
+						<option value="fill"><?php esc_html_e( 'Biçim: dolgu', 'smi-studio' ); ?></option>
+					</select>
+				</p>
+				<ul id="smi-custom-list" class="smi-custom-list"></ul>
 				<?php submit_button(); ?>
 			</form>
 		</div>

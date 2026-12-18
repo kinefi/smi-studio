@@ -3,6 +3,17 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] - 2026-12-17
+
+### Added
+- **Your own SVG icons.** Settings → *Your own icons*: upload an SVG; plain shapes (path, circle, ellipse, rectangle, line, polyline, polygon) are read in the browser and stored as path data with a viewBox, as outline or filled icons. Transforms, scripts, styles, images and links are never read. Custom icons appear in the icon picker, travel with the template export/import, and are validated again on save (path data may only contain path commands and numbers).
+- **Save to template.** Administrators get a **Save to template** button under the preview: the current layout, text sizes, look and text scale become the starting point of the category's template. A **Template settings** link opens the settings page.
+- **All texts together.** A **All texts** slider (60–140 %) resizes the cover title and the quote text at once, on top of any automatic or manual size. It can be set per post, per template (Edit layout) and is saved with *Save to template*.
+
+### Changed
+- New REST route `smi-studio/v1/template` (administrators only) used by *Save to template*.
+- Uninstalling with the delete option also removes the custom icons.
+
 ## [1.6.0] - 2026-12-17
 
 ### Added

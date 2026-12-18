@@ -191,15 +191,25 @@
 		if ( ! icon ) {
 			return;
 		}
+		var vb = icon.vb;
+		var vs = vb ? Math.max( vb[ 2 ], vb[ 3 ] ) : 24;
 		ctx.save();
 		ctx.translate( x, y );
-		ctx.scale( size / 24, size / 24 );
+		ctx.scale( size / vs, size / vs );
+		if ( vb ) {
+			ctx.translate( -vb[ 0 ] + ( vs - vb[ 2 ] ) / 2, -vb[ 1 ] + ( vs - vb[ 3 ] ) / 2 );
+		}
 		ctx.strokeStyle = color;
+		ctx.fillStyle = color;
 		ctx.lineWidth = stroke;
 		ctx.lineCap = 'round';
 		ctx.lineJoin = 'round';
 		icon.paths.forEach( function ( d ) {
-			ctx.stroke( new Path2D( d ) );
+			if ( icon.fill ) {
+				ctx.fill( new Path2D( d ) );
+			} else {
+				ctx.stroke( new Path2D( d ) );
+			}
 		} );
 		ctx.restore();
 	}
@@ -269,7 +279,23 @@
 
 	function strokeOf( icons, key, spot ) {
 		var icon = icons[ key ] || icons.pen;
-		return icon ? icon.stroke + ( spot ? ( icon.stroke >= 1.8 ? 0.2 : 0.15 ) : 0 ) : 1.8;
+		if ( ! icon ) {
+			return 1.8;
+		}
+		return icon.stroke + ( spot && ! icon.vb ? ( icon.stroke >= 1.8 ? 0.2 : 0.15 ) : 0 );
+	}
+
+	/**
+	 * The size to lay text out at: 0 means "fit automatically". `scale` (percent) resizes all texts together;
+	 * when it is not 100 the automatic size is worked out first and then scaled.
+	 */
+	function scaledSize( manual, scale, autoSize ) {
+		var k = Number( scale ) > 0 ? Number( scale ) / 100 : 1;
+		var base = manual > 0 ? manual : 0;
+		if ( k === 1 ) {
+			return base;
+		}
+		return Math.max( 8, Math.round( ( base || autoSize() ) * k ) );
 	}
 
 	/* ---------- Cover ---------- */
@@ -402,24 +428,28 @@
 		} );
 
 		var titleBottom = rule - 32;
-		var manual = d.titleSize > 0 ? d.titleSize : 0;
-		var tfit = fitText( {
-			text: d.title,
-			size: manual || 62,
-			min: manual || 34,
-			step: 1.5,
-			width: 950,
-			lineHeight: 1.15,
-			maxHeight: 440,
-			noClip: !! manual,
-			extra: function ( s ) {
-				var fm = metrics( ctx, '700 ' + s + 'px ' + FONT.serif );
-				return ( Math.round( fm.a ) + Math.round( fm.d ) - s * 1.15 ) / 2;
-			},
-			measureFor: function ( s ) {
-				return measurer( ctx, '700 ' + s + 'px ' + FONT.serif, -0.018 * s );
-			}
-		} );
+		var fitTitle = function ( manual ) {
+			return fitText( {
+				text: d.title,
+				size: manual || 62,
+				min: manual || 34,
+				step: 1.5,
+				width: 950,
+				lineHeight: 1.15,
+				maxHeight: 440,
+				noClip: !! manual,
+				extra: function ( s ) {
+					var fm = metrics( ctx, '700 ' + s + 'px ' + FONT.serif );
+					return ( Math.round( fm.a ) + Math.round( fm.d ) - s * 1.15 ) / 2;
+				},
+				measureFor: function ( s ) {
+					return measurer( ctx, '700 ' + s + 'px ' + FONT.serif, -0.018 * s );
+				}
+			} );
+		};
+		var tfit = fitTitle( scaledSize( d.titleSize, d.sizeScale, function () {
+			return fitTitle( 0 ).size;
+		} ) );
 		var tfont = '700 ' + tfit.size + 'px ' + FONT.serif;
 		var tm = metrics( ctx, tfont );
 		var tlh = tfit.size * 1.15;
@@ -461,20 +491,24 @@
 		ctx.fillStyle = PAPER;
 		ctx.fillRect( 0, 0, W, H );
 
-		var manual = d.textSize > 0 ? d.textSize : 0;
-		var fit = fitText( {
-			text: d.spot,
-			size: manual || 38,
-			min: manual || 26,
-			step: 1.5,
-			width: 928,
-			lineHeight: 1.56,
-			maxHeight: 980,
-			noClip: !! manual,
-			measureFor: function ( s ) {
-				return measurer( ctx, '400 ' + s + 'px ' + FONT.serif, 0 );
-			}
-		} );
+		var fitSpot = function ( manual ) {
+			return fitText( {
+				text: d.spot,
+				size: manual || 38,
+				min: manual || 26,
+				step: 1.5,
+				width: 928,
+				lineHeight: 1.56,
+				maxHeight: 980,
+				noClip: !! manual,
+				measureFor: function ( s ) {
+					return measurer( ctx, '400 ' + s + 'px ' + FONT.serif, 0 );
+				}
+			} );
+		};
+		var fit = fitSpot( scaledSize( d.textSize, d.sizeScale, function () {
+			return fitSpot( 0 ).size;
+		} ) );
 		var sfont = '400 ' + fit.size + 'px ' + FONT.serif;
 		var sm = metrics( ctx, sfont );
 		var slh = fit.size * 1.56;
@@ -849,7 +883,7 @@
 
 	return {
 		W: W, H: H, SCALE: SCALE, PRESETS: PRESETS,
-		normalize: normalize, pieces: pieces, wrapLines: wrapLines, fitText: fitText, cropRect: cropRect, normView: normView, normLook: normLook, LOOK_DEFAULTS: LOOK_DEFAULTS,
+		normalize: normalize, pieces: pieces, wrapLines: wrapLines, fitText: fitText, cropRect: cropRect, normView: normView, scaledSize: scaledSize, normLook: normLook, LOOK_DEFAULTS: LOOK_DEFAULTS,
 		bestWindow: bestWindow, autoFocus: autoFocus,
 		renderCover: renderCover, composeCover: composeCover, renderSpot: renderSpot, preparePhoto: preparePhoto,
 		ensureFonts: ensureFonts, loadImage: loadImage

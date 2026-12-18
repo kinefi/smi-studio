@@ -26,6 +26,7 @@ foreach ( $smi_site_ids as $smi_site_id ) {
 	if ( is_array( $smi_settings ) && ! empty( $smi_settings['delete_on_uninstall'] ) ) {
 		delete_option( 'smi_settings' );
 		delete_option( 'smi_categories' );
+		delete_option( 'smi_custom_icons' );
 	}
 
 	if ( is_multisite() ) {

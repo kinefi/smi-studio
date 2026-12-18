@@ -36,12 +36,17 @@
 
 	function iconSvg( icon, color, size ) {
 		var svg = document.createElementNS( SVG, 'svg' );
-		svg.setAttribute( 'viewBox', '0 0 24 24' );
+		svg.setAttribute( 'viewBox', icon.vb ? icon.vb.join( ' ' ) : '0 0 24 24' );
 		svg.setAttribute( 'width', String( size ) );
 		svg.setAttribute( 'height', String( size ) );
-		svg.setAttribute( 'fill', 'none' );
-		svg.setAttribute( 'stroke', color );
-		svg.setAttribute( 'stroke-width', String( icon.stroke ) );
+		if ( icon.fill ) {
+			svg.setAttribute( 'fill', color );
+			svg.setAttribute( 'stroke', 'none' );
+		} else {
+			svg.setAttribute( 'fill', 'none' );
+			svg.setAttribute( 'stroke', color );
+			svg.setAttribute( 'stroke-width', String( icon.stroke ) );
+		}
 		svg.setAttribute( 'stroke-linecap', 'round' );
 		svg.setAttribute( 'stroke-linejoin', 'round' );
 		icon.paths.forEach( function ( d ) {
@@ -204,7 +209,7 @@
 					icon: field( row, 'icon' ).value,
 					layout: layoutOf( row )
 				}, function ( layout ) {
-					var has = Object.keys( layout.cover ).length || Object.keys( layout.spot ).length || layout.titleSize || layout.textSize || layout.look;
+					var has = Object.keys( layout.cover ).length || Object.keys( layout.spot ).length || layout.titleSize || layout.textSize || layout.look || layout.scale;
 					field( row, 'layout' ).value = has ? JSON.stringify( layout ) : '';
 					layoutState( row );
 				} );
@@ -255,12 +260,217 @@
 		} );
 	}
 
+		/* ---------- Own SVG icons ---------- */
+	var customField = document.getElementById( 'smi-custom-icons' );
+	var customList = document.getElementById( 'smi-custom-list' );
+	var custom = {};
+	try {
+		custom = customField && customField.value ? JSON.parse( customField.value ) : {};
+	} catch ( err ) {
+		custom = {};
+	}
+	if ( ! custom || Array.isArray( custom ) || typeof custom !== 'object' ) {
+		custom = {};
+	}
+	var PATH_RE = /^[MmLlHhVvCcSsQqTtAaZz0-9\s.,+\-eE]+$/;
+	var SHAPES = { path: 1, circle: 1, ellipse: 1, rect: 1, line: 1, polyline: 1, polygon: 1 };
+
+	function num( v ) {
+		var s = ( '' + Math.round( v * 10000 ) / 10000 );
+		return s === '-0' ? '0' : s;
+	}
+
+	function shapeToPath( node ) {
+		var tag = node.localName.toLowerCase();
+		var g = function ( k, d ) {
+			var v = parseFloat( node.getAttribute( k ) );
+			return isNaN( v ) ? ( d || 0 ) : v;
+		};
+		if ( tag === 'path' ) {
+			return node.getAttribute( 'd' ) || '';
+		}
+		if ( tag === 'circle' || tag === 'ellipse' ) {
+			var rx = tag === 'circle' ? g( 'r' ) : g( 'rx' );
+			var ry = tag === 'circle' ? g( 'r' ) : g( 'ry' );
+			if ( rx <= 0 || ry <= 0 ) {
+				return '';
+			}
+			return 'M' + num( g( 'cx' ) - rx ) + ' ' + num( g( 'cy' ) ) + 'a' + num( rx ) + ' ' + num( ry ) + ' 0 1 1 ' + num( 2 * rx ) + ' 0a' + num( rx ) + ' ' + num( ry ) + ' 0 1 1 ' + num( -2 * rx ) + ' 0';
+		}
+		if ( tag === 'line' ) {
+			return 'M' + num( g( 'x1' ) ) + ' ' + num( g( 'y1' ) ) + 'L' + num( g( 'x2' ) ) + ' ' + num( g( 'y2' ) );
+		}
+		if ( tag === 'polyline' || tag === 'polygon' ) {
+			var pts = ( node.getAttribute( 'points' ) || '' ).match( /-?\d*\.?\d+(?:e[-+]?\d+)?/gi ) || [];
+			var out = [];
+			for ( var i = 0; i + 1 < pts.length; i += 2 ) {
+				out.push( pts[ i ] + ' ' + pts[ i + 1 ] );
+			}
+			return out.length ? 'M' + out.join( 'L' ) + ( tag === 'polygon' ? 'Z' : '' ) : '';
+		}
+		var x = g( 'x' );
+		var y = g( 'y' );
+		var w = g( 'width' );
+		var h = g( 'height' );
+		if ( w <= 0 || h <= 0 ) {
+			return '';
+		}
+		var rxx = Math.min( g( 'rx', g( 'ry' ) ), w / 2 );
+		var ryy = Math.min( g( 'ry', g( 'rx' ) ), h / 2 );
+		if ( ! rxx && ! ryy ) {
+			return 'M' + num( x ) + ' ' + num( y ) + 'H' + num( x + w ) + 'V' + num( y + h ) + 'H' + num( x ) + 'Z';
+		}
+		return 'M' + num( x + rxx ) + ' ' + num( y ) + 'H' + num( x + w - rxx ) + 'a' + num( rxx ) + ' ' + num( ryy ) + ' 0 0 1 ' + num( rxx ) + ' ' + num( ryy ) +
+			'V' + num( y + h - ryy ) + 'a' + num( rxx ) + ' ' + num( ryy ) + ' 0 0 1 ' + num( -rxx ) + ' ' + num( ryy ) +
+			'H' + num( x + rxx ) + 'a' + num( rxx ) + ' ' + num( ryy ) + ' 0 0 1 ' + num( -rxx ) + ' ' + num( -ryy ) +
+			'V' + num( y + ryy ) + 'a' + num( rxx ) + ' ' + num( ryy ) + ' 0 0 1 ' + num( rxx ) + ' ' + num( -ryy ) + 'Z';
+	}
+
+	/**
+	 * Turns an SVG file into an icon: only plain shapes are read (scripts, styles, images, links, filters and
+	 * everything else are ignored), transforms are refused, and the result is path data plus a viewBox.
+	 * Returns { icon } or { error } (an i18n key).
+	 */
+	function svgToIcon( text, mode ) {
+		var doc = new DOMParser().parseFromString( text, 'image/svg+xml' );
+		var root = doc.documentElement;
+		if ( doc.querySelector( 'parsererror' ) || ! root || root.localName.toLowerCase() !== 'svg' ) {
+			return { error: 'svgInvalid' };
+		}
+		var vb = ( root.getAttribute( 'viewBox' ) || '' ).trim().split( /[\s,]+/ ).map( parseFloat );
+		if ( vb.length !== 4 || vb.some( isNaN ) || vb[ 2 ] <= 0 || vb[ 3 ] <= 0 ) {
+			var w = parseFloat( root.getAttribute( 'width' ) );
+			var h = parseFloat( root.getAttribute( 'height' ) );
+			vb = w > 0 && h > 0 ? [ 0, 0, w, h ] : [ 0, 0, 24, 24 ];
+		}
+		var paths = [];
+		var strokeWidth = 0;
+		var sawStroke = false;
+		var sawFill = false;
+		var bad = '';
+		( function walk( node, inherit ) {
+			Array.prototype.forEach.call( node.children, function ( c ) {
+				var tag = c.localName.toLowerCase();
+				if ( c.getAttribute( 'transform' ) && ( tag === 'g' || SHAPES[ tag ] ) ) {
+					bad = 'svgTransform';
+					return;
+				}
+				var ctx = {
+					fill: c.getAttribute( 'fill' ) || inherit.fill,
+					stroke: c.getAttribute( 'stroke' ) || inherit.stroke
+				};
+				if ( tag === 'g' ) {
+					walk( c, ctx );
+				} else if ( SHAPES[ tag ] ) {
+					var d = shapeToPath( c ).trim();
+					if ( d && PATH_RE.test( d ) && d.length <= 6000 ) {
+						paths.push( d );
+						if ( ctx.stroke && ctx.stroke !== 'none' ) {
+							sawStroke = true;
+							strokeWidth = strokeWidth || parseFloat( c.getAttribute( 'stroke-width' ) || root.getAttribute( 'stroke-width' ) ) || 0;
+						}
+						if ( ctx.fill !== 'none' ) {
+							sawFill = true;
+						}
+					}
+				}
+			} );
+		}( root, { fill: root.getAttribute( 'fill' ) || '', stroke: root.getAttribute( 'stroke' ) || '' } ) );
+		if ( bad ) {
+			return { error: bad };
+		}
+		if ( ! paths.length ) {
+			return { error: 'svgEmpty' };
+		}
+		if ( paths.length > 12 ) {
+			return { error: 'svgComplex' };
+		}
+		var asFill = mode === 'fill' || ( mode !== 'stroke' && sawFill && ! sawStroke );
+		var big = Math.max( vb[ 2 ], vb[ 3 ] );
+		return { icon: {
+			stroke: strokeWidth > 0 ? Math.round( strokeWidth * 100 ) / 100 : Math.round( big / 12 * 100 ) / 100,
+			paths: paths,
+			vb: vb.map( function ( n ) {
+				return Math.round( n * 1000 ) / 1000;
+			} ),
+			fill: asFill ? true : undefined
+		} };
+	}
+
+	function saveCustom() {
+		if ( customField ) {
+			customField.value = Object.keys( custom ).length ? JSON.stringify( custom ) : '';
+		}
+		customList.textContent = '';
+		Object.keys( custom ).forEach( function ( key ) {
+			var li = document.createElement( 'li' );
+			var del = document.createElement( 'button' );
+			del.type = 'button';
+			del.className = 'button-link';
+			del.textContent = cfg.i18n.removeIcon;
+			del.addEventListener( 'click', function () {
+				delete custom[ key ];
+				delete cfg.icons[ key ];
+				saveCustom();
+				rows().forEach( preview );
+			} );
+			li.appendChild( iconSvg( custom[ key ], '#1d2327', 28 ) );
+			li.appendChild( document.createTextNode( ' ' + key.slice( 2 ) + ' ' ) );
+			li.appendChild( del );
+			customList.appendChild( li );
+		} );
+	}
+
+	function addCustom( name, icon ) {
+		var base = 'c-' + ( name.toLowerCase().replace( /[^a-z0-9]+/g, '-' ).replace( /^-+|-+$/g, '' ).slice( 0, 24 ) || 'icon' );
+		var key = base;
+		for ( var i = 2; custom[ key ]; i++ ) {
+			key = base + '-' + i;
+		}
+		if ( Object.keys( custom ).length >= cfg.maxCustom ) {
+			return false;
+		}
+		custom[ key ] = icon;
+		cfg.icons[ key ] = icon;
+		saveCustom();
+		return true;
+	}
+
+	var svgFile = document.getElementById( 'smi-svg-file' );
+	if ( svgFile ) {
+		svgFile.addEventListener( 'change', function ( e ) {
+			var file = e.target.files[ 0 ];
+			e.target.value = '';
+			if ( ! file ) {
+				return;
+			}
+			if ( file.size > 200000 ) {
+				say( cfg.i18n.svgComplex );
+				return;
+			}
+			file.text().then( function ( text ) {
+				var res = svgToIcon( text, document.getElementById( 'smi-svg-mode' ).value );
+				if ( res.error ) {
+					say( cfg.i18n[ res.error ] );
+				} else if ( addCustom( file.name.replace( /\.svg$/i, '' ), res.icon ) ) {
+					say( cfg.i18n.svgAdded );
+				} else {
+					say( cfg.i18n.maxCustomMsg );
+				}
+			} ).catch( function () {
+				say( cfg.i18n.svgInvalid );
+			} );
+		} );
+		saveCustom();
+	}
+
 	document.getElementById( 'smi-export' ).addEventListener( 'click', function () {
 		var data = {
 			version: 1,
 			brand: document.getElementById( 'smi-brand' ).value,
 			byline: document.getElementById( 'smi-byline' ).value,
-			categories: current()
+			categories: current(),
+			customIcons: custom
 		};
 		var url = URL.createObjectURL( new Blob( [ JSON.stringify( data, null, 2 ) ], { type: 'application/json' } ) );
 		var a = document.createElement( 'a' );
@@ -284,6 +494,18 @@
 			var data = JSON.parse( text );
 			if ( ! data || ! Array.isArray( data.categories ) ) {
 				throw new Error( 'format' );
+			}
+			if ( data.customIcons && typeof data.customIcons === 'object' ) {
+				Object.keys( data.customIcons ).forEach( function ( key ) {
+					var ic = data.customIcons[ key ];
+					if ( /^c-[a-z0-9-]{1,30}$/.test( key ) && ic && Array.isArray( ic.paths ) && ic.paths.every( function ( d ) {
+						return typeof d === 'string' && PATH_RE.test( d );
+					} ) && Object.keys( custom ).length < cfg.maxCustom ) {
+						custom[ key ] = ic;
+						cfg.icons[ key ] = ic;
+					}
+				} );
+				saveCustom();
 			}
 			fill( data.categories.filter( function ( c ) {
 				return c && typeof c === 'object';
