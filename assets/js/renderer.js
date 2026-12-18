@@ -14,6 +14,13 @@
 
 	var W = 1080;
 	var H = 1350;
+	var HEIGHTS = { portrait: 1350, square: 1080, story: 1920 };
+
+	/** Design height of a cover: only the known formats (1080, 1350 or 1920) are accepted. */
+	function coverHeight( h ) {
+		h = Number( h );
+		return h === 1080 || h === 1920 ? h : 1350;
+	}
 	var SCALE = 2;
 	var PAPER = '#D7D7C9';
 	var CAT_TEXT = '#F3EFE0';
@@ -234,10 +241,10 @@
 		return { x: box.x + ox, y: box.y + oy, w: box.w, h: box.h };
 	}
 
-	function setup( canvas, scale ) {
+	function setup( canvas, scale, height ) {
 		var k = scale || SCALE;
 		canvas.width = Math.round( W * k );
-		canvas.height = Math.round( H * k );
+		canvas.height = Math.round( ( height || H ) * k );
 		var ctx = canvas.getContext( '2d' );
 		ctx.setTransform( k, 0, 0, k, 0, 0 );
 		ctx.imageSmoothingEnabled = true;
@@ -269,8 +276,11 @@
 		} );
 	}
 
-	function gradient( ctx, fromBottom, stops ) {
-		var g = fromBottom ? ctx.createLinearGradient( 0, H, 0, 0 ) : ctx.createLinearGradient( 0, 0, 0, H );
+	function gradient( ctx, fromBottom, stops, height ) {
+		// The stops are fractions of at most 1350 design units, so a story gets the same gradients as a 4:5 cover.
+		var h = height || H;
+		var r = Math.min( h, 1350 );
+		var g = fromBottom ? ctx.createLinearGradient( 0, h, 0, h - r ) : ctx.createLinearGradient( 0, 0, 0, r );
 		stops.forEach( function ( s ) {
 			g.addColorStop( s[ 0 ], s[ 1 ] );
 		} );
@@ -301,7 +311,10 @@
 	/* ---------- Cover ---------- */
 
 	function renderCover( canvas, d ) {
-		var ctx = setup( canvas, d.scale );
+		var H = coverHeight( d.height );
+		var padTop = H === 1920 ? 140 : 0; // story: keep clear of the app's top and bottom bars
+		var padBottom = H === 1920 ? 190 : 0;
+		var ctx = setup( canvas, d.scale, H );
 		var cat = d.category;
 		var icon = d.icons[ cat.icon ] || d.icons.pen;
 		var off = d.offsets || {};
@@ -318,41 +331,42 @@
 		var look = normLook( d.look );
 		var dimK = look.dim / 100;
 		var toneK = look.tone / 100;
-		ctx.fillStyle = gradient( ctx, false, [ [ 0, fade( 'rgba(10,10,10,0.56)', dimK ) ], [ 0.16, fade( 'rgba(10,10,10,0.20)', dimK ) ], [ 0.32, 'rgba(10,10,10,0)' ] ] );
+		ctx.fillStyle = gradient( ctx, false, [ [ 0, fade( 'rgba(10,10,10,0.56)', dimK ) ], [ 0.16, fade( 'rgba(10,10,10,0.20)', dimK ) ], [ 0.32, 'rgba(10,10,10,0)' ] ], H );
 		ctx.fillRect( 0, 0, W, H );
-		ctx.fillStyle = gradient( ctx, true, [ [ 0, fade( 'rgba(8,8,8,0.96)', dimK ) ], [ 0.24, fade( 'rgba(8,8,8,0.86)', dimK ) ], [ 0.40, fade( 'rgba(8,8,8,0.42)', dimK ) ], [ 0.56, fade( 'rgba(8,8,8,0.06)', dimK ) ], [ 0.68, 'rgba(8,8,8,0)' ] ] );
+		ctx.fillStyle = gradient( ctx, true, [ [ 0, fade( 'rgba(8,8,8,0.96)', dimK ) ], [ 0.24, fade( 'rgba(8,8,8,0.86)', dimK ) ], [ 0.40, fade( 'rgba(8,8,8,0.42)', dimK ) ], [ 0.56, fade( 'rgba(8,8,8,0.06)', dimK ) ], [ 0.68, 'rgba(8,8,8,0)' ] ], H );
 		ctx.fillRect( 0, 0, W, H );
-		ctx.fillStyle = gradient( ctx, true, [ [ 0, fade( rgba( cat.tint ), toneK ) ], [ 0.42, rgba( cat.tint, 0 ) ] ] );
+		ctx.fillStyle = gradient( ctx, true, [ [ 0, fade( rgba( cat.tint ), toneK ) ], [ 0.42, rgba( cat.tint, 0 ) ] ], H );
 		ctx.fillRect( 0, 0, W, H );
 
 		fillBox( ctx, 0, 0, 16, H, cat.color );
 
 		var fc = 'rgba(248,245,236,0.24)';
 		fillBox( ctx, 42, 28, 1010, 1, fc );
-		fillBox( ctx, 42, 1321, 1010, 1, fc );
-		fillBox( ctx, 42, 29, 1, 1292, fc );
-		fillBox( ctx, 1051, 29, 1, 1292, fc );
+		fillBox( ctx, 42, H - 29, 1010, 1, fc );
+		fillBox( ctx, 42, 29, 1, H - 58, fc );
+		fillBox( ctx, 1051, 29, 1, H - 58, fc );
 
 		/* Badge */
+		var bt = 52 + padTop;
 		var labelFont = '500 30px ' + FONT.display;
 		var label = upper( cat.name );
 		var labelW = measurer( ctx, labelFont, 4.8 )( label );
 		var bw = 1 + 22 + 32 + 14 + labelW + 28 + 1;
 		var bh = 62;
-		boxes.badge = moved( ctx, off.badge, { x: 66, y: 52, w: bw, h: bh }, function () {
-			fillBox( ctx, 66, 52, bw, bh, cat.color, { y: 10, blur: 28, color: 'rgba(0,0,0,0.42)' } );
+		boxes.badge = moved( ctx, off.badge, { x: 66, y: bt, w: bw, h: bh }, function () {
+			fillBox( ctx, 66, bt, bw, bh, cat.color, { y: 10, blur: 28, color: 'rgba(0,0,0,0.42)' } );
 			var edge = 'rgba(255,255,255,0.16)';
-			fillBox( ctx, 66, 52, bw, 1, edge );
-			fillBox( ctx, 66, 52 + bh - 1, bw, 1, edge );
+			fillBox( ctx, 66, bt, bw, 1, edge );
+			fillBox( ctx, 66, bt + bh - 1, bw, 1, edge );
 			fillBox( ctx, 66, 53, 1, bh - 2, edge );
 			fillBox( ctx, 66 + bw - 1, 53, 1, bh - 2, edge );
-			drawIcon( ctx, icon, 66 + 1 + 22, 52 + 1 + 14, 32, strokeOf( d.icons, cat.icon, false ) * 1, CAT_TEXT );
+			drawIcon( ctx, icon, 66 + 1 + 22, bt + 1 + 14, 32, strokeOf( d.icons, cat.icon, false ) * 1, CAT_TEXT );
 			var lm = metrics( ctx, labelFont );
-			drawText( ctx, label, 66 + 1 + 22 + 32 + 14, baselineIn( lm, 52 + 1 + 14 + 0.5 + 1, 30 ), { font: labelFont, color: CAT_TEXT, ls: 4.8 } );
+			drawText( ctx, label, 66 + 1 + 22 + 32 + 14, baselineIn( lm, bt + 1 + 14 + 0.5 + 1, 30 ), { font: labelFont, color: CAT_TEXT, ls: 4.8 } );
 		} );
 
 		/* Brand (right) */
-		var cy = 52 + bh / 2;
+		var cy = bt + bh / 2;
 		var right = 1024;
 		var logo = d.logo;
 		var lw = 0;
@@ -398,9 +412,10 @@
 		var am = metrics( ctx, authorFont );
 		var cm = metrics( ctx, counterFont );
 		var metaH = total > 1 ? Math.max( 28 * 1.1, cm.h ) : 28 * 1.1;
-		var metaTop = 1294 - metaH;
+		var bottom = H - 56 - padBottom;
+		var metaTop = bottom - metaH;
 		var rule = metaTop - 22 - 1;
-		boxes.meta = moved( ctx, off.meta, { x: 66, y: rule - 6, w: 950, h: 1294 - rule + 6 }, function () {
+		boxes.meta = moved( ctx, off.meta, { x: 66, y: rule - 6, w: 950, h: bottom - rule + 6 }, function () {
 			fillBox( ctx, 66, rule, 950, 1, 'rgba(248,245,236,0.28)' );
 			drawText( ctx, upper( d.author ), 66, baselineIn( am, metaTop + ( metaH - 28 * 1.1 ) / 2, 28 * 1.1 ), { font: authorFont, color: CAT_TEXT, ls: 4.48 } );
 			if ( total > 1 ) {
@@ -704,6 +719,7 @@
 		var v = typeof view === 'string' ? { fx: ( PRESETS[ view ] || PRESETS.center )[ 0 ], fy: ( PRESETS[ view ] || PRESETS.center )[ 1 ] } : ( view || {} );
 		var zoom = Number( v.zoom );
 		return {
+			h: coverHeight( v.h ),
 			fx: clamp01( v.fx === undefined ? 0.5 : v.fx ),
 			fy: clamp01( v.fy === undefined ? 0.5 : v.fy ),
 			zoom: zoom >= 1 && zoom <= 4 ? zoom : ( zoom > 4 ? 4 : 1 ),
@@ -714,7 +730,7 @@
 	/** Crop rectangle (source pixels) for a 4:5 cover at the given view. */
 	function cropRect( srcW, srcH, view ) {
 		var v = normView( view );
-		var ratio = 0.8;
+		var ratio = W / v.h;
 		var cw;
 		var ch;
 		if ( srcW / srcH > ratio ) {
@@ -757,10 +773,10 @@
 	}
 
 	/** Picks the crop position that keeps the most detailed part of the photo. */
-	function autoFocus( img ) {
+	function autoFocus( img, height ) {
 		var sw = img.naturalWidth || img.width;
 		var sh = img.naturalHeight || img.height;
-		var r = cropRect( sw, sh, 'center' );
+		var r = cropRect( sw, sh, { fx: 0.5, fy: 0.5, h: height } );
 		if ( r.w >= sw && r.h >= sh ) {
 			return { fx: 0.5, fy: 0.5 };
 		}
@@ -802,7 +818,7 @@
 		var sh = img.naturalHeight || img.height;
 		var scale = quick ? 0.25 : 1;
 		var cw = W * SCALE * scale;
-		var ch = H * SCALE * scale;
+		var ch = v.h * SCALE * scale;
 		var c = document.createElement( 'canvas' );
 		c.width = cw;
 		c.height = ch;
@@ -825,7 +841,7 @@
 			small.height = 45;
 			var sx = small.getContext( '2d' );
 			sx.imageSmoothingQuality = 'high';
-			var back = cropRect( sw, sh, { fx: 0.5, fy: 0.5 } );
+			var back = cropRect( sw, sh, { fx: 0.5, fy: 0.5, h: v.h } );
 			sx.drawImage( img, back.x, back.y, back.w, back.h, 0, 0, 36, 45 );
 			x.drawImage( small, 0, 0, cw, ch );
 			x.fillStyle = 'rgba(0,0,0,0.38)';
@@ -840,7 +856,7 @@
 		} else {
 			var r = cropRect( sw, sh, v );
 			x.drawImage( img, r.x, r.y, r.w, r.h, 0, 0, cw, ch );
-			upscale = Math.max( ( W * SCALE ) / r.w, ( H * SCALE ) / r.h );
+			upscale = Math.max( ( W * SCALE ) / r.w, ( v.h * SCALE ) / r.h );
 			info.cropWidth = r.w;
 			info.cropHeight = r.h;
 			info.lowRes = r.h < 700;
@@ -882,7 +898,7 @@
 	}
 
 	return {
-		W: W, H: H, SCALE: SCALE, PRESETS: PRESETS,
+		W: W, H: H, HEIGHTS: HEIGHTS, coverHeight: coverHeight, SCALE: SCALE, PRESETS: PRESETS,
 		normalize: normalize, pieces: pieces, wrapLines: wrapLines, fitText: fitText, cropRect: cropRect, normView: normView, scaledSize: scaledSize, normLook: normLook, LOOK_DEFAULTS: LOOK_DEFAULTS,
 		bestWindow: bestWindow, autoFocus: autoFocus,
 		renderCover: renderCover, composeCover: composeCover, renderSpot: renderSpot, preparePhoto: preparePhoto,

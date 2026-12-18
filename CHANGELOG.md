@@ -3,6 +3,15 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.8.0] - 2026-12-17
+
+### Added
+- **Cover sizes.** The cover can be made as **Portrait 4:5** (1080×1350, as before), **Square 1:1** (1080×1080) or **Story 9:16** (1080×1920); downloads are exported at twice that size. The size is chosen per post in the studio, and the default is set in **Settings → Default cover size**. Quote cards stay 4:5.
+- Story covers keep the badge, brand, title and author row clear of the top and bottom bars of the app. Gradients keep the same size as on a 4:5 cover, and the photo crop, auto focus, fit, pan and zoom all follow the chosen size.
+
+### Fixed
+- The preview no longer forces a 4:5 shape, so other sizes are shown undistorted.
+
 ## [1.7.0] - 2026-12-17
 
 ### Added

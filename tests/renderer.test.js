@@ -109,4 +109,16 @@ test( 'normLook fills in the defaults', () => {
 	assert.equal( R.normLook( { dim: 'x' } ).dim, 100 );
 } );
 
+test( 'cover heights and crop ratios follow the format', () => {
+	assert.equal( R.coverHeight( 1080 ), 1080 );
+	assert.equal( R.coverHeight( 1920 ), 1920 );
+	assert.equal( R.coverHeight( 777 ), 1350 );
+	const sq = R.cropRect( 4000, 3000, { fx: 0.5, fy: 0.5, h: 1080 } );
+	assert.equal( sq.w, sq.h, 'square crop' );
+	const st = R.cropRect( 4000, 3000, { h: 1920 } );
+	assert.ok( Math.abs( st.w / st.h - 1080 / 1920 ) < 0.01, 'story crop ratio' );
+	const p = R.cropRect( 4000, 3000, 'center' );
+	assert.ok( Math.abs( p.w / p.h - 0.8 ) < 0.01, 'default crop stays 4:5' );
+} );
+
 console.log( count + ' renderer tests passed.' );

@@ -112,6 +112,10 @@ msgid "Bu sayfaya erişim izniniz yok."
 msgstr "You are not allowed to access this page."
 
 #: includes/Assets.php
+msgid "Dikey 4:5 (1080×1350)"
+msgstr "Portrait 4:5 (1080×1350)"
+
+#: includes/Assets.php
 msgid "Dosya okunamadı. Dışa aktardığınız bir şablon dosyası seçin."
 msgstr "The file could not be read. Choose a template file you exported."
 
@@ -188,6 +192,10 @@ msgid "Kapak"
 msgstr "Cover"
 
 #: includes/Assets.php
+msgid "Kapak boyutu"
+msgstr "Cover size"
+
+#: includes/Assets.php
 msgid "Kapak için bir fotoğraf seçin."
 msgstr "Choose a photo for the cover."
 
@@ -210,6 +218,10 @@ msgstr "Added to the top right corner of the cover. Choose it from your site's m
 #: includes/Assets.php
 msgid "Karartma"
 msgstr "Darkening"
+
+#: includes/Assets.php
+msgid "Kare 1:1 (1080×1080)"
+msgstr "Square 1:1 (1080×1080)"
 
 #: includes/Assets.php
 msgid "Kategori"
@@ -352,6 +364,18 @@ msgid "Spotlar yazıdan birebir alınmalıdır. En iyi sonuç için 250–500 ka
 msgstr "Spots must be taken word for word from the post. 250–500 characters work best. At most 3 spots."
 
 #: includes/Assets.php
+msgid "Story 9:16 (1080×1920)"
+msgstr "Story 9:16 (1080×1920)"
+
+#: includes/Assets.php
+msgid "Story’de üst ve alt kenarlara yakın öğeler uygulamanın arayüzünün altında kalabilir; bu yüzden öğeler kenarlardan içeri alındı."
+msgstr "In stories, elements near the top and bottom edges can end up under the app’s interface, so the elements are set in from the edges."
+
+#: includes/AdminMenu.php
+msgid "Stüdyoda her yazı için ayrıca değiştirilebilir. Alıntı kartları her zaman 1080×1350 (4:5) olur."
+msgstr "It can still be changed per post in the studio. Quote cards are always 1080×1350 (4:5)."
+
+#: includes/Assets.php
 msgid "Sığdır"
 msgstr "Fit"
 
@@ -362,6 +386,10 @@ msgstr "Draft"
 #: includes/Assets.php
 msgid "Tüm yazılar"
 msgstr "All texts"
+
+#: includes/AdminMenu.php
+msgid "Varsayılan kapak boyutu"
+msgstr "Default cover size"
 
 #: includes/Assets.php
 msgid "Vazgeç"

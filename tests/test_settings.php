@@ -34,3 +34,7 @@ check( count( $used[1] ) > 30 && array() === $missing, 'every text key used by a
 $unused = array_filter( array_keys( $config['i18n'] ), static fn( $k ) => ! str_contains( $app, "'$k'" ) && ! str_starts_with( $k, 'status_' ) );
 check( array() === $unused, 'no unused text keys' . ( $unused ? ': ' . implode( ', ', $unused ) : '' ) );
 check( ! preg_match( '/innerHTML|insertAdjacentHTML|document\\.write/', $app ), 'app.js never writes HTML strings' );
+
+// Default cover format.
+check( 'portrait' === Settings::defaults()['default_format'], 'default cover format is portrait' );
+check( 'story' === Settings::sanitize( array( 'default_format' => 'story' ), array() )['default_format'] && 'portrait' === Settings::sanitize( array( 'default_format' => 'huge' ), array() )['default_format'], 'cover format is validated' );

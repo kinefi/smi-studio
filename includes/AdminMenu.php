@@ -164,6 +164,17 @@ final class AdminMenu {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row"><label for="smi-format"><?php esc_html_e( 'Varsayılan kapak boyutu', 'smi-studio' ); ?></label></th>
+						<td>
+							<select id="smi-format" name="<?php echo esc_attr( $key ); ?>[default_format]">
+								<?php foreach ( Assets::format_labels() as $slug => $label ) : ?>
+									<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( (string) $settings['default_format'], $slug ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<p class="description"><?php esc_html_e( 'Stüdyoda her yazı için ayrıca değiştirilebilir. Alıntı kartları her zaman 1080×1350 (4:5) olur.', 'smi-studio' ); ?></p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><?php esc_html_e( 'Görsel üretebilen roller', 'smi-studio' ); ?></th>
 						<td>
 							<?php foreach ( $roles as $slug => $name ) : ?>

@@ -140,4 +140,11 @@ T = {
     'Şablon kaydedilemedi.': 'The template could not be saved.',
     'Şablona kaydet': 'Save to template',
     '“%s” şablonunun yerleşimi, yazı boyutları ve görünümü bu ayarlarla değiştirilsin mi? Bu kategorideki sonraki yazılar da bu ayarlarla açılır.': 'Replace the layout, text sizes and look of the “%s” template with these settings? Later posts in this category will open with them too.',
+    'Dikey 4:5 (1080×1350)': 'Portrait 4:5 (1080×1350)',
+    'Kare 1:1 (1080×1080)': 'Square 1:1 (1080×1080)',
+    'Story 9:16 (1080×1920)': 'Story 9:16 (1080×1920)',
+    'Varsayılan kapak boyutu': 'Default cover size',
+    'Stüdyoda her yazı için ayrıca değiştirilebilir. Alıntı kartları her zaman 1080×1350 (4:5) olur.': 'It can still be changed per post in the studio. Quote cards are always 1080×1350 (4:5).',
+    'Kapak boyutu': 'Cover size',
+    'Story’de üst ve alt kenarlara yakın öğeler uygulamanın arayüzünün altında kalabilir; bu yüzden öğeler kenarlardan içeri alındı.': 'In stories, elements near the top and bottom edges can end up under the app’s interface, so the elements are set in from the edges.',
 }

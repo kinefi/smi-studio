@@ -19,7 +19,8 @@
 	};
 
 	var state = {
-		catIdx: 0, title: '', author: cfg.byline || '', view: { fx: 0.5, fy: 0.5, zoom: 1, mode: 'cover' },
+		catIdx: 0, title: '', author: cfg.byline || '', view: { fx: 0.5, fy: 0.5, zoom: 1, mode: 'cover', h: 1350 },
+		format: R.HEIGHTS[ cfg.defaultFormat ] ? cfg.defaultFormat : 'portrait',
 		sizes: { title: 0, spots: [ 0, 0, 0 ] }, layout: { cover: {}, spots: [ {}, {}, {} ] }, logoVer: 0, boxes: {}, proxy: null, moveMode: false, look: {}, scale: 0,
 		photo: null, photoName: '', logo: null, spots: [ '', '', '' ],
 		candidates: [], tab: 0, post: null
@@ -67,6 +68,12 @@
 	ui.author = el( 'input', { type: 'text', 'class': 'regular-text', maxlength: '60' } );
 	ui.file = el( 'input', { type: 'file', accept: 'image/*' } );
 	ui.odak = el( 'div', { 'class': 'smi-odak' } );
+	ui.format = el( 'select', {} );
+	( cfg.formats || [] ).forEach( function ( f ) {
+		ui.format.appendChild( el( 'option', { value: f.key, text: f.label } ) );
+	} );
+	ui.format.value = state.format;
+	ui.formatHint = el( 'p', { 'class': 'smi-hint', text: t( 'storyHint' ) } );
 	ui.zoom = el( 'input', { type: 'range', min: '1', max: '3', step: '0.05', value: '1' } );
 	ui.photoHelp = el( 'p', { 'class': 'smi-hint', text: t( 'dragHint' ) } );
 	ui.photoInfo = el( 'p', { 'class': 'smi-hint' } );
@@ -111,6 +118,8 @@
 		field( t( 'author' ), ui.author ),
 		el( 'h2', { text: t( 'photoHeading' ) } ),
 		field( t( 'uploadPhoto' ), ui.file ),
+		field( t( 'coverFormat' ), ui.format ),
+		ui.formatHint,
 		el( 'div', { 'class': 'smi-field' }, [ el( 'span', { 'class': 'smi-label', text: t( 'focus' ) } ), ui.odak ] ),
 		field( t( 'zoom' ), ui.zoom ),
 		ui.photoHelp,
@@ -167,7 +176,7 @@
 				state.view.fy = 0.5;
 			} else if ( o[ 0 ] === 'auto' ) {
 				if ( state.photo ) {
-					var f = R.autoFocus( state.photo );
+					var f = R.autoFocus( state.photo, formatH() );
 					state.view.fx = f.fx;
 					state.view.fy = f.fy;
 				}
@@ -228,6 +237,19 @@
 		return state.scale || Number( tplLayout().scale ) || 100;
 	}
 
+	function formatH() {
+		return R.HEIGHTS[ state.format ] || 1350;
+	}
+
+	function newView() {
+		return { fx: 0.5, fy: 0.5, zoom: 1, mode: 'cover', h: formatH() };
+	}
+
+	/** Height of the canvas currently shown, in design units (the width is 1080). */
+	function shownH() {
+		return 1080 * ui.canvas.height / ui.canvas.width;
+	}
+
 	function activeIndices() {
 		var r = [];
 		state.spots.forEach( function ( sp, i ) {
@@ -244,7 +266,7 @@
 
 	function toDesign( e ) {
 		var r = ui.canvas.getBoundingClientRect();
-		return { x: ( e.clientX - r.left ) / r.width * 1080, y: ( e.clientY - r.top ) / r.height * 1350 };
+		return { x: ( e.clientX - r.left ) / r.width * 1080, y: ( e.clientY - r.top ) / r.height * shownH() };
 	}
 
 	function hitElement( p ) {
@@ -288,7 +310,7 @@
 			var x0 = b.x - drag.ox;
 			var y0 = b.y - drag.oy;
 			var nx = Math.min( 1020 - x0, Math.max( 60 - b.w - x0, drag.ox + p.x - drag.start.x ) );
-			var ny = Math.min( 1290 - y0, Math.max( 60 - b.h - y0, drag.oy + p.y - drag.start.y ) );
+			var ny = Math.min( shownH() - 60 - y0, Math.max( 60 - b.h - y0, drag.oy + p.y - drag.start.y ) );
 			layoutFor( drag.tab )[ drag.key ] = { x: Math.round( nx ), y: Math.round( ny ) };
 			redrawSoon();
 			return;
@@ -299,10 +321,10 @@
 		var dx = ( e.clientX - drag.x ) / rect.width;
 		var dy = ( e.clientY - drag.y ) / rect.height;
 		if ( state.view.mode === 'contain' ) {
-			var fit = Math.min( 1080 / sw, 1350 / sh );
-			var slack = 1350 - sh * fit;
+			var fit = Math.min( 1080 / sw, formatH() / sh );
+			var slack = formatH() - sh * fit;
 			if ( slack > 1 ) {
-				state.view.fy = Math.min( 1, Math.max( 0, drag.fy + ( dy * 1350 ) / slack ) );
+				state.view.fy = Math.min( 1, Math.max( 0, drag.fy + ( dy * formatH() ) / slack ) );
 			}
 		} else {
 			var c = R.cropRect( sw, sh, state.view );
@@ -363,6 +385,18 @@
 		state.moveMode = ui.moveMode.checked;
 		ui.canvas.style.cursor = '';
 	} );
+
+	function syncFormatUi() {
+		ui.formatHint.hidden = state.format !== 'story';
+	}
+	ui.format.addEventListener( 'change', function () {
+		state.format = ui.format.value;
+		state.view.h = formatH();
+		syncFormatUi();
+		redrawSoon();
+		preparePhoto();
+	} );
+	syncFormatUi();
 
 	/* Cover look sliders */
 	var lookTimer = 0;
@@ -669,11 +703,11 @@
 			state.photo = img;
 			state.photoName = name;
 			state.proxy = makeProxy( img );
-			state.view = { fx: 0.5, fy: 0.5, zoom: 1, mode: 'cover' };
+			state.view = newView();
 			ui.zoom.value = '1';
 			markActive();
 			try {
-				var af = R.autoFocus( img );
+				var af = R.autoFocus( img, formatH() );
 				state.view.fx = af.fx;
 				state.view.fy = af.fy;
 			} catch ( err ) {
@@ -784,6 +818,7 @@
 			base.offsets = effOffsets( 0 );
 			base.titleSize = effSize( 0 );
 			base.sizeScale = effScale();
+			base.height = formatH();
 			base.look = effLook();
 		} else {
 			var si = activeIndices()[ index - 1 ];
@@ -810,7 +845,7 @@
 	var overlay = { key: '', canvas: document.createElement( 'canvas' ), res: null };
 
 	function drawCover() {
-		var key = JSON.stringify( [ state.catIdx, state.title, state.author, effSize( 0 ), effOffsets( 0 ), activeSpots().length, state.logoVer, effLook().dim, effLook().tone, effScale() ] );
+		var key = JSON.stringify( [ state.catIdx, state.title, state.author, effSize( 0 ), effOffsets( 0 ), activeSpots().length, state.logoVer, effLook().dim, effLook().tone, effScale(), state.format ] );
 		if ( overlay.key !== key ) {
 			var d = data( 'cover', 0, 1 + activeSpots().length );
 			d.layer = 'overlay';

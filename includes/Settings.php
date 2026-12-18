@@ -12,6 +12,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 final readonly class Settings {
 	public const OPTION_KEY = 'smi_settings';
 
+	/** Cover formats: key => design height (the width is always 1080). */
+	public const FORMATS = [
+		'portrait' => 1350,
+		'square'   => 1080,
+		'story'    => 1920,
+	];
+
 	/** @return array<string, mixed> */
 	public static function defaults(): array {
 		$site = function_exists( 'get_bloginfo' ) ? mb_substr( sanitize_text_field( (string) get_bloginfo( 'name' ) ), 0, 40 ) : '';
@@ -20,6 +27,7 @@ final readonly class Settings {
 			'brand_name'          => $site,
 			'byline_fallback'     => $site,
 			'logo_id'             => 0,
+			'default_format'      => 'portrait',
 			'allowed_roles'       => [ 'editor', 'author' ],
 			'delete_on_uninstall' => 0,
 		];
@@ -56,6 +64,7 @@ final readonly class Settings {
 			'logo_id'             => $logo && function_exists( 'wp_attachment_is_image' ) && wp_attachment_is_image( $logo ) ? $logo : 0,
 			'brand_name'          => mb_substr( sanitize_text_field( (string) ( $data['brand_name'] ?? '' ) ), 0, 40 ),
 			'byline_fallback'     => mb_substr( sanitize_text_field( (string) ( $data['byline_fallback'] ?? '' ) ), 0, 40 ) ?: $defaults['byline_fallback'],
+			'default_format'      => isset( self::FORMATS[ (string) ( $data['default_format'] ?? '' ) ] ) ? (string) $data['default_format'] : 'portrait',
 			'allowed_roles'       => array_values( $allowed ),
 			'delete_on_uninstall' => empty( $data['delete_on_uninstall'] ) ? 0 : 1,
 		];

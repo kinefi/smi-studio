@@ -112,6 +112,10 @@ msgid "Bu sayfaya erişim izniniz yok."
 msgstr ""
 
 #: includes/Assets.php
+msgid "Dikey 4:5 (1080×1350)"
+msgstr ""
+
+#: includes/Assets.php
 msgid "Dosya okunamadı. Dışa aktardığınız bir şablon dosyası seçin."
 msgstr ""
 
@@ -188,6 +192,10 @@ msgid "Kapak"
 msgstr ""
 
 #: includes/Assets.php
+msgid "Kapak boyutu"
+msgstr ""
+
+#: includes/Assets.php
 msgid "Kapak için bir fotoğraf seçin."
 msgstr ""
 
@@ -209,6 +217,10 @@ msgstr ""
 
 #: includes/Assets.php
 msgid "Karartma"
+msgstr ""
+
+#: includes/Assets.php
+msgid "Kare 1:1 (1080×1080)"
 msgstr ""
 
 #: includes/Assets.php
@@ -352,6 +364,18 @@ msgid "Spotlar yazıdan birebir alınmalıdır. En iyi sonuç için 250–500 ka
 msgstr ""
 
 #: includes/Assets.php
+msgid "Story 9:16 (1080×1920)"
+msgstr ""
+
+#: includes/Assets.php
+msgid "Story’de üst ve alt kenarlara yakın öğeler uygulamanın arayüzünün altında kalabilir; bu yüzden öğeler kenarlardan içeri alındı."
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Stüdyoda her yazı için ayrıca değiştirilebilir. Alıntı kartları her zaman 1080×1350 (4:5) olur."
+msgstr ""
+
+#: includes/Assets.php
 msgid "Sığdır"
 msgstr ""
 
@@ -361,6 +385,10 @@ msgstr ""
 
 #: includes/Assets.php
 msgid "Tüm yazılar"
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Varsayılan kapak boyutu"
 msgstr ""
 
 #: includes/Assets.php

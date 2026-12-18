@@ -113,11 +113,27 @@ final readonly class Assets {
 				'nonce' => wp_create_nonce( 'wp_rest' ),
 				'ns'    => esc_url_raw( rest_url( RestApi::NAMESPACE_ . '/' ) ),
 			],
+			'formats'         => array_map(
+				static fn( string $key, int $height, string $label ): array => [ 'key' => $key, 'height' => $height, 'label' => $label ],
+				array_keys( Settings::FORMATS ),
+				array_values( Settings::FORMATS ),
+				array_values( self::format_labels() )
+			),
+			'defaultFormat'   => (string) $settings['default_format'],
 			'canSaveTemplate' => current_user_can( 'manage_options' ),
 			'settingsUrl'     => admin_url( 'admin.php?page=smi-settings' ),
 			'urls'       => [ 'mask' => SMI_PLUGIN_URL . 'assets/img/frame-mask.png' ],
 			'initialPost' => isset( $_GET['post'] ) ? absint( wp_unslash( $_GET['post'] ) ) : 0, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only; the post is loaded through the REST API, which checks permissions.
 			'i18n'       => self::strings(),
+		];
+	}
+
+	/** @return array<string, string> Format key => label. */
+	public static function format_labels(): array {
+		return [
+			'portrait' => __( 'Dikey 4:5 (1080×1350)', 'smi-studio' ),
+			'square'   => __( 'Kare 1:1 (1080×1080)', 'smi-studio' ),
+			'story'    => __( 'Story 9:16 (1080×1920)', 'smi-studio' ),
 		];
 	}
 
@@ -148,6 +164,8 @@ final readonly class Assets {
 			'lookContrast' => __( 'Kontrast', 'smi-studio' ),
 			'lookSaturate' => __( 'Doygunluk', 'smi-studio' ),
 			'lookReset' => __( 'Görünümü şablona döndür', 'smi-studio' ),
+			'coverFormat' => __( 'Kapak boyutu', 'smi-studio' ),
+			'storyHint' => __( 'Story’de üst ve alt kenarlara yakın öğeler uygulamanın arayüzünün altında kalabilir; bu yüzden öğeler kenarlardan içeri alındı.', 'smi-studio' ),
 			'textScale' => __( 'Tüm yazılar', 'smi-studio' ),
 			'saveTemplate' => __( 'Şablona kaydet', 'smi-studio' ),
 			'saveTemplateConfirm' => __( '“%s” şablonunun yerleşimi, yazı boyutları ve görünümü bu ayarlarla değiştirilsin mi? Bu kategorideki sonraki yazılar da bu ayarlarla açılır.', 'smi-studio' ),
