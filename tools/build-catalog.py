@@ -9,6 +9,8 @@ import re
 import struct
 import sys
 
+sys.dont_write_bytecode = True
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANG = os.path.join(ROOT, 'languages')
 

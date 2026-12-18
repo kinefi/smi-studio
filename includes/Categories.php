@@ -23,6 +23,9 @@ final readonly class Categories {
 	/** Size of all texts together, in percent: [ default, min, max ]. */
 	public const TEXT_SCALE = [ 100, 60, 140 ];
 
+	/** Size of the badge, brand and author texts of the cover, in percent: [ default, min, max ]. */
+	public const LABEL_SCALE = [ 100, 70, 150 ];
+
 	/** Cover look in percent: key => [ default, min, max ]. dim = dark gradients, tone = colour tint, the rest is the photo. */
 	public const LOOK = [
 		'dim'        => [ 100, 0, 150 ],
@@ -349,6 +352,14 @@ final readonly class Categories {
 			$scale                   = max( $min, min( $max, (int) round( (float) $input['scale'] ) ) );
 			if ( $scale !== $default ) {
 				$out['scale'] = $scale;
+			}
+		}
+
+		if ( isset( $input['labelScale'] ) && is_numeric( $input['labelScale'] ) ) {
+			[ $default, $min, $max ] = self::LABEL_SCALE;
+			$label                   = max( $min, min( $max, (int) round( (float) $input['labelScale'] ) ) );
+			if ( $label !== $default ) {
+				$out['labelScale'] = $label;
 			}
 		}
 

@@ -83,6 +83,9 @@ $look = Categories::sanitize_layout( array( 'look' => array( 'dim' => 999, 'tone
 check( array( 'look' => array( 'dim' => 150, 'brightness' => 90, 'saturate' => 120 ) ) === $look, 'look is clamped and defaults dropped' );
 check( array() === Categories::sanitize_layout( array( 'look' => array( 'dim' => 100, 'contrast' => 106, 'saturate' => 96 ) ) ), 'a look at its defaults leaves no trace' );
 
+// Label scale in the layout.
+check( array( 'labelScale' => 130 ) === Categories::sanitize_layout( array( 'labelScale' => 130 ) ) && array( 'labelScale' => 150 ) === Categories::sanitize_layout( array( 'labelScale' => 999 ) ) && array( 'labelScale' => 70 ) === Categories::sanitize_layout( array( 'labelScale' => 1 ) ) && array() === Categories::sanitize_layout( array( 'labelScale' => 100 ) ), 'label scale is clamped, default dropped' );
+
 // Text scale in the layout.
 check( array( 'scale' => 120 ) === Categories::sanitize_layout( array( 'scale' => 120 ) ) && array( 'scale' => 140 ) === Categories::sanitize_layout( array( 'scale' => 999 ) ) && array() === Categories::sanitize_layout( array( 'scale' => 100 ) ), 'text scale is clamped, default dropped' );
 

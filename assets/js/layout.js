@@ -82,6 +82,9 @@
 		if ( layout.scale >= 60 && layout.scale <= 140 && Math.round( layout.scale ) !== 100 ) {
 			out.scale = Math.round( layout.scale );
 		}
+		if ( layout.labelScale >= 70 && layout.labelScale <= 150 && Math.round( layout.labelScale ) !== 100 ) {
+			out.labelScale = Math.round( layout.labelScale );
+		}
 		if ( layout.titleSize > 0 ) {
 			out.titleSize = Math.round( layout.titleSize );
 		}
@@ -150,6 +153,20 @@
 			layout.scale = Number( scaleRange.value );
 			redraw();
 		} );
+		var labelRange = el( 'input' );
+		labelRange.type = 'range';
+		labelRange.min = '70';
+		labelRange.max = '150';
+		labelRange.step = '5';
+		var labelOut = el( 'span', 'smi-hint' );
+		var labelRow = el( 'div', 'smi-sizebar' );
+		[ el( 'span', 'smi-label', t( 'labelScale' ) ), labelRange, labelOut ].forEach( function ( n ) {
+			labelRow.appendChild( n );
+		} );
+		labelRange.addEventListener( 'input', function () {
+			layout.labelScale = Number( labelRange.value );
+			redraw();
+		} );
 		var bar = el( 'div', 'smi-sizebar' );
 		[ el( 'span', 'smi-label', t( 'textSize' ) ), range, rangeLabel, auto, reset ].forEach( function ( n ) {
 			bar.appendChild( n );
@@ -163,7 +180,7 @@
 		var box = el( 'div', 'smi-picker-box smi-layout-box' );
 		box.setAttribute( 'role', 'dialog' );
 		box.setAttribute( 'aria-label', t( 'editLayout' ) );
-		[ el( 'p', 'smi-hint', t( 'layoutHint' ) ), tabs, canvas, scaleRow, bar, lookBox, foot ].forEach( function ( n ) {
+		[ el( 'p', 'smi-hint', t( 'layoutHint' ) ), tabs, canvas, scaleRow, labelRow, bar, lookBox, foot ].forEach( function ( n ) {
 			box.appendChild( n );
 		} );
 		var overlay = el( 'div', 'smi-picker' );
@@ -200,6 +217,7 @@
 				d.page = 1;
 				d.offsets = layout.cover;
 				d.titleSize = layout.titleSize || 0;
+				d.labelScale = layout.labelScale || 100;
 				d.sizeScale = layout.scale || 100;
 				res = R.renderCover( canvas, d );
 			} else {
@@ -214,6 +232,9 @@
 			}
 			boxes = res.boxes || {};
 			lookBox.hidden = tab !== 0;
+			labelRow.hidden = tab !== 0;
+			labelRange.value = String( layout.labelScale || 100 );
+			labelOut.textContent = ( layout.labelScale || 100 ) + '%';
 			scaleRange.value = String( layout.scale || 100 );
 			scaleLabel.textContent = ( layout.scale || 100 ) + '%';
 			var lk = R.normLook( layout.look );

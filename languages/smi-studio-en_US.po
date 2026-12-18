@@ -136,6 +136,10 @@ msgid "En fazla 40 özel ikon eklenebilir."
 msgstr "You can add at most 40 custom icons."
 
 #: includes/Assets.php
+msgid "Etiket yazıları"
+msgstr "Label texts"
+
+#: includes/Assets.php
 msgid "Fotoğraf açılamadı."
 msgstr "The photo could not be opened."
 

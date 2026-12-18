@@ -347,26 +347,27 @@
 		fillBox( ctx, 1051, 29, 1, H - 58, fc );
 
 		/* Badge */
-		var bt = 52 + padTop;
-		var labelFont = '500 30px ' + FONT.display;
+		var lk = Math.min( 1.5, Math.max( 0.7, ( Number( d.labelScale ) || 100 ) / 100 ) ); // badge, brand and author text
+		var badgeTop = 52 + padTop;
+		var labelFont = '500 ' + 30 * lk + 'px ' + FONT.display;
 		var label = upper( cat.name );
-		var labelW = measurer( ctx, labelFont, 4.8 )( label );
-		var bw = 1 + 22 + 32 + 14 + labelW + 28 + 1;
-		var bh = 62;
-		boxes.badge = moved( ctx, off.badge, { x: 66, y: bt, w: bw, h: bh }, function () {
-			fillBox( ctx, 66, bt, bw, bh, cat.color, { y: 10, blur: 28, color: 'rgba(0,0,0,0.42)' } );
+		var labelW = measurer( ctx, labelFont, 4.8 * lk )( label );
+		var bw = 1 + ( 22 + 32 + 14 + 28 ) * lk + labelW + 1;
+		var bh = Math.round( 62 * lk );
+		boxes.badge = moved( ctx, off.badge, { x: 66, y: badgeTop, w: bw, h: bh }, function () {
+			fillBox( ctx, 66, badgeTop, bw, bh, cat.color, { y: 10, blur: 28, color: 'rgba(0,0,0,0.42)' } );
 			var edge = 'rgba(255,255,255,0.16)';
-			fillBox( ctx, 66, bt, bw, 1, edge );
-			fillBox( ctx, 66, bt + bh - 1, bw, 1, edge );
-			fillBox( ctx, 66, 53, 1, bh - 2, edge );
-			fillBox( ctx, 66 + bw - 1, 53, 1, bh - 2, edge );
-			drawIcon( ctx, icon, 66 + 1 + 22, bt + 1 + 14, 32, strokeOf( d.icons, cat.icon, false ) * 1, CAT_TEXT );
+			fillBox( ctx, 66, badgeTop, bw, 1, edge );
+			fillBox( ctx, 66, badgeTop + bh - 1, bw, 1, edge );
+			fillBox( ctx, 66, badgeTop + 1, 1, bh - 2, edge );
+			fillBox( ctx, 66 + bw - 1, badgeTop + 1, 1, bh - 2, edge );
+			drawIcon( ctx, icon, 66 + 1 + 22 * lk, badgeTop + bh / 2 - 16 * lk, 32 * lk, strokeOf( d.icons, cat.icon, false ) * 1, CAT_TEXT );
 			var lm = metrics( ctx, labelFont );
-			drawText( ctx, label, 66 + 1 + 22 + 32 + 14, baselineIn( lm, bt + 1 + 14 + 0.5 + 1, 30 ), { font: labelFont, color: CAT_TEXT, ls: 4.8 } );
+			drawText( ctx, label, 66 + 1 + ( 22 + 32 + 14 ) * lk, baselineIn( lm, badgeTop + bh / 2 - 15 * lk + 0.5, 30 * lk ), { font: labelFont, color: CAT_TEXT, ls: 4.8 * lk } );
 		} );
 
 		/* Brand (right) */
-		var cy = bt + bh / 2;
+		var cy = badgeTop + bh / 2;
 		var right = 1024;
 		var logo = d.logo;
 		var lw = 0;
@@ -374,16 +375,16 @@
 		if ( logo ) {
 			lw = Math.min( 140, ( logo.width / logo.height ) * lh );
 		}
-		var bf = '500 18px ' + FONT.display;
+		var bf = '500 ' + 18 * lk + 'px ' + FONT.display;
 		var bt = d.brand ? upper( d.brand ) : '';
-		var btw = d.brand ? measurer( ctx, bf, 3.6 )( bt ) : 0;
+		var btw = d.brand ? measurer( ctx, bf, 3.6 * lk )( bt ) : 0;
 		var bx = right - lw - ( logo ? 14 : 0 ) - btw;
 		if ( d.brand || logo ) {
 			var bleft = d.brand ? bx : right - lw;
 			boxes.brand = moved( ctx, off.brand, { x: bleft, y: cy - 26, w: right - bleft, h: 52 }, function () {
 				if ( d.brand ) {
 					var bm = metrics( ctx, bf );
-					drawText( ctx, bt, bx, cy - bm.h / 2 + bm.a, { font: bf, color: 'rgba(248,245,236,0.90)', ls: 3.6, shadow: { y: 2, blur: 10, color: 'rgba(0,0,0,0.5)' } } );
+					drawText( ctx, bt, bx, cy - bm.h / 2 + bm.a, { font: bf, color: 'rgba(248,245,236,0.90)', ls: 3.6 * lk, shadow: { y: 2, blur: 10, color: 'rgba(0,0,0,0.5)' } } );
 				}
 				if ( logo ) {
 					var lx = right - lw;
@@ -407,25 +408,25 @@
 
 		/* Content, laid out from the bottom edge (1294) */
 		var total = d.total || 1;
-		var authorFont = '500 28px ' + FONT.display;
-		var counterFont = '500 22px ' + FONT.display;
+		var authorFont = '500 ' + 28 * lk + 'px ' + FONT.display;
+		var counterFont = '500 ' + 22 * lk + 'px ' + FONT.display;
 		var am = metrics( ctx, authorFont );
 		var cm = metrics( ctx, counterFont );
-		var metaH = total > 1 ? Math.max( 28 * 1.1, cm.h ) : 28 * 1.1;
+		var metaH = total > 1 ? Math.max( 28 * lk * 1.1, cm.h ) : 28 * lk * 1.1;
 		var bottom = H - 56 - padBottom;
 		var metaTop = bottom - metaH;
 		var rule = metaTop - 22 - 1;
 		boxes.meta = moved( ctx, off.meta, { x: 66, y: rule - 6, w: 950, h: bottom - rule + 6 }, function () {
 			fillBox( ctx, 66, rule, 950, 1, 'rgba(248,245,236,0.28)' );
-			drawText( ctx, upper( d.author ), 66, baselineIn( am, metaTop + ( metaH - 28 * 1.1 ) / 2, 28 * 1.1 ), { font: authorFont, color: CAT_TEXT, ls: 4.48 } );
+			drawText( ctx, upper( d.author ), 66, baselineIn( am, metaTop + ( metaH - 28 * lk * 1.1 ) / 2, 28 * lk * 1.1 ), { font: authorFont, color: CAT_TEXT, ls: 4.48 * lk } );
 			if ( total > 1 ) {
 				var ctext = pad2( d.page ) + ' / ' + pad2( total ) + ' ';
-				var cw = measurer( ctx, counterFont, 3.08 )( ctext );
-				var arrow = 20;
+				var cw = measurer( ctx, counterFont, 3.08 * lk )( ctext );
+				var arrow = 20 * lk;
 				var cx = 1016 - cw - arrow;
 				var cb = baselineIn( cm, metaTop + ( metaH - cm.h ) / 2, cm.h );
-				drawText( ctx, ctext, cx, cb, { font: counterFont, color: cat.accent, ls: 3.08 } );
-				var ay = cb - 22 * 0.34;
+				drawText( ctx, ctext, cx, cb, { font: counterFont, color: cat.accent, ls: 3.08 * lk } );
+				var ay = cb - 22 * lk * 0.34;
 				ctx.save();
 				ctx.strokeStyle = cat.accent;
 				ctx.lineWidth = 2;
@@ -434,9 +435,9 @@
 				ctx.beginPath();
 				ctx.moveTo( cx + cw, ay );
 				ctx.lineTo( cx + cw + arrow - 2, ay );
-				ctx.moveTo( cx + cw + arrow - 8, ay - 5 );
+				ctx.moveTo( cx + cw + arrow - 8 * lk, ay - 5 * lk );
 				ctx.lineTo( cx + cw + arrow - 2, ay );
-				ctx.lineTo( cx + cw + arrow - 8, ay + 5 );
+				ctx.lineTo( cx + cw + arrow - 8 * lk, ay + 5 * lk );
 				ctx.stroke();
 				ctx.restore();
 			}

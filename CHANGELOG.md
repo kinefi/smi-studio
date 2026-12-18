@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.8.1] - 2026-12-18
+
+### Added
+- **Label texts.** A single **Label texts** slider (70–150 %) resizes the category badge, the brand text and the bottom-left author text (with the counter and arrow) together. It can be set per post in the studio, per template (Edit layout → Cover) and is saved with *Save to template* and the template export/import.
+
 ## [1.8.0] - 2026-12-17
 
 ### Added

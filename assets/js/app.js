@@ -21,7 +21,7 @@
 	var state = {
 		catIdx: 0, title: '', author: cfg.byline || '', view: { fx: 0.5, fy: 0.5, zoom: 1, mode: 'cover', h: 1350 },
 		format: R.HEIGHTS[ cfg.defaultFormat ] ? cfg.defaultFormat : 'portrait',
-		sizes: { title: 0, spots: [ 0, 0, 0 ] }, layout: { cover: {}, spots: [ {}, {}, {} ] }, logoVer: 0, boxes: {}, proxy: null, moveMode: false, look: {}, scale: 0,
+		sizes: { title: 0, spots: [ 0, 0, 0 ] }, layout: { cover: {}, spots: [ {}, {}, {} ] }, logoVer: 0, boxes: {}, proxy: null, moveMode: false, look: {}, scale: 0, labelScale: 0,
 		photo: null, photoName: '', logo: null, spots: [ '', '', '' ],
 		candidates: [], tab: 0, post: null
 	};
@@ -89,6 +89,8 @@
 	ui.scale = el( 'input', { type: 'range', min: '60', max: '140', step: '5', value: '100' } );
 	ui.scaleLabel = el( 'span', { 'class': 'smi-hint' } );
 	ui.tplMsg = el( 'span', { 'class': 'smi-hint', role: 'status' } );
+	ui.label = el( 'input', { type: 'range', min: '70', max: '150', step: '5', value: '100' } );
+	ui.labelOut = el( 'span', { 'class': 'smi-hint' } );
 	ui.saveTpl = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'saveTemplate' ) } );
 	ui.moveMode = el( 'input', { type: 'checkbox' } );
 	ui.resetPos = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'resetPos' ) } );
@@ -136,6 +138,7 @@
 		el( 'div', { 'class': 'smi-canvas-wrap' }, [ ui.canvas ] ),
 		lookBox,
 		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'textScale' ) } ), ui.scale, ui.scaleLabel ] ),
+		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'labelScale' ) } ), ui.label, ui.labelOut ] ),
 		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'textSize' ) } ), ui.sizeRange, ui.sizeLabel, ui.sizeAuto, el( 'label', { 'class': 'smi-move' }, [ ui.moveMode, ' ' + t( 'moveElements' ) ] ), ui.resetPos ] ),
 		el( 'div', { 'class': 'smi-sizebar' }, cfg.canSaveTemplate ? [ ui.saveTpl, el( 'a', { href: cfg.settingsUrl, 'class': 'button button-small', text: t( 'editTemplates' ) } ), ui.tplMsg ] : [] ),
 		ui.note,
@@ -248,6 +251,10 @@
 	/** Height of the canvas currently shown, in design units (the width is 1080). */
 	function shownH() {
 		return 1080 * ui.canvas.height / ui.canvas.width;
+	}
+
+	function effLabel() {
+		return state.labelScale || Number( tplLayout().labelScale ) || 100;
 	}
 
 	function activeIndices() {
@@ -428,6 +435,10 @@
 		preparePhoto();
 	} );
 
+	ui.label.addEventListener( 'input', function () {
+		state.labelScale = Number( ui.label.value );
+		redrawSoon();
+	} );
 	ui.scale.addEventListener( 'input', function () {
 		state.scale = Number( ui.scale.value );
 		redrawSoon();
@@ -446,7 +457,8 @@
 			titleSize: effSize( 0 ),
 			textSize: spotTab ? effSize( spotTab ) : tplSize( 1 ),
 			look: effLook(),
-			scale: effScale()
+			scale: effScale(),
+			labelScale: effLabel()
 		};
 		ui.saveTpl.disabled = true;
 		fetch( cfg.rest.ns + 'template', {
@@ -465,6 +477,7 @@
 			state.sizes = { title: 0, spots: [ 0, 0, 0 ] };
 			state.look = {};
 			state.scale = 0;
+			state.labelScale = 0;
 			ui.tplMsg.textContent = t( 'templateSaved' );
 			redrawSoon();
 			preparePhoto();
@@ -677,6 +690,7 @@
 			state.sizes = { title: 0, spots: [ 0, 0, 0 ] };
 			state.look = {};
 			state.scale = 0;
+			state.labelScale = 0;
 			state.layout = { cover: {}, spots: [ {}, {}, {} ] };
 			ui.title.value = state.title;
 			ui.author.value = state.author;
@@ -818,6 +832,7 @@
 			base.offsets = effOffsets( 0 );
 			base.titleSize = effSize( 0 );
 			base.sizeScale = effScale();
+			base.labelScale = effLabel();
 			base.height = formatH();
 			base.look = effLook();
 		} else {
@@ -845,7 +860,7 @@
 	var overlay = { key: '', canvas: document.createElement( 'canvas' ), res: null };
 
 	function drawCover() {
-		var key = JSON.stringify( [ state.catIdx, state.title, state.author, effSize( 0 ), effOffsets( 0 ), activeSpots().length, state.logoVer, effLook().dim, effLook().tone, effScale(), state.format ] );
+		var key = JSON.stringify( [ state.catIdx, state.title, state.author, effSize( 0 ), effOffsets( 0 ), activeSpots().length, state.logoVer, effLook().dim, effLook().tone, effScale(), effLabel(), state.format ] );
 		if ( overlay.key !== key ) {
 			var d = data( 'cover', 0, 1 + activeSpots().length );
 			d.layer = 'overlay';
@@ -895,6 +910,8 @@
 		syncLookUi();
 		ui.scale.value = String( effScale() );
 		ui.scaleLabel.textContent = effScale() + '%';
+		ui.label.value = String( effLabel() );
+		ui.labelOut.textContent = effLabel() + '%';
 		if ( res ) {
 			syncSizeUi( res );
 		}
