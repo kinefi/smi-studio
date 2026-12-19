@@ -1,5 +1,5 @@
 /**
- * SMI Studio admin interface: pick a post (or fill in by hand), preview the cover and quote cards, download PNGs.
+ * SMI Studio admin interface: pick a post (or fill in by hand), preview the cover and quote cards, download JPEG/PNG images.
  * Everything is drawn in the browser; nothing is sent to the server.
  */
 ( function () {
@@ -98,6 +98,18 @@
 	ui.resetPos = el( 'button', { type: 'button', 'class': 'button button-small', text: t( 'resetPos' ) } );
 	ui.dlOne = el( 'button', { type: 'button', 'class': 'button button-primary', text: t( 'downloadThis' ) } );
 	ui.dlAll = el( 'button', { type: 'button', 'class': 'button', text: t( 'downloadAll' ) } );
+	ui.expFormat = el( 'select', {}, [ el( 'option', { value: 'jpeg', text: t( 'fmtJpeg' ) } ), el( 'option', { value: 'png', text: t( 'fmtPng' ) } ) ] );
+	ui.expSize = el( 'select', {}, [ el( 'option', { value: '2', text: t( 'size2x' ) } ), el( 'option', { value: '1', text: t( 'size1x' ) } ) ] );
+	try {
+		ui.expFormat.value = window.localStorage.getItem( 'smiExportFormat' ) === 'png' ? 'png' : 'jpeg';
+		ui.expSize.value = window.localStorage.getItem( 'smiExportSize' ) === '1' ? '1' : '2';
+	} catch ( e ) {}
+	ui.expFormat.addEventListener( 'change', function () {
+		try { window.localStorage.setItem( 'smiExportFormat', ui.expFormat.value ); } catch ( e ) {}
+	} );
+	ui.expSize.addEventListener( 'change', function () {
+		try { window.localStorage.setItem( 'smiExportSize', ui.expSize.value ); } catch ( e ) {}
+	} );
 
 	var LOOK_FIELDS = [ [ 'dim', 'lookDim', 0, 150 ], [ 'tone', 'lookTone', 0, 200 ], [ 'brightness', 'lookBrightness', 60, 140 ], [ 'contrast', 'lookContrast', 70, 150 ], [ 'saturate', 'lookSaturate', 50, 150 ] ];
 	ui.look = {};
@@ -144,6 +156,7 @@
 		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'textSize' ) } ), ui.sizeRange, ui.sizeLabel, ui.sizeAuto, el( 'label', { 'class': 'smi-move' }, [ ui.moveMode, ' ' + t( 'moveElements' ) ] ), ui.resetPos ] ),
 		el( 'div', { 'class': 'smi-sizebar' }, cfg.canSaveTemplate ? [ ui.saveTpl, el( 'a', { href: cfg.settingsUrl, 'class': 'button button-small', text: t( 'editTemplates' ) } ), ui.tplMsg ] : [] ),
 		ui.note,
+		el( 'div', { 'class': 'smi-sizebar' }, [ el( 'span', { 'class': 'smi-label', text: t( 'exportFormat' ) } ), ui.expFormat, el( 'span', { 'class': 'smi-label', text: t( 'exportSize' ) } ), ui.expSize ] ),
 		el( 'div', { 'class': 'smi-actions' }, [ ui.dlOne, ui.dlAll ] )
 	] );
 
@@ -949,7 +962,27 @@
 	function fileName( index ) {
 		var base = S.slugify( state.title || 'gorsel', 60 );
 		var num = ( index < 9 ? '0' : '' ) + ( index + 1 );
-		return base + '-' + num + ( index === 0 ? '_kapak' : '_spot' ) + '.png';
+		return base + '-' + num + ( index === 0 ? '_kapak' : '_spot' ) + ( ui.expFormat.value === 'png' ? '.png' : '.jpg' );
+	}
+
+	/** Encodes the drawn canvas as JPEG (quality 0.9, white behind) or PNG, optionally at half size. */
+	function encode( canvas, done ) {
+		var jpeg = ui.expFormat.value !== 'png';
+		var out = canvas;
+		if ( jpeg || ui.expSize.value === '1' ) {
+			var k = ui.expSize.value === '1' ? 0.5 : 1;
+			out = document.createElement( 'canvas' );
+			out.width = Math.round( canvas.width * k );
+			out.height = Math.round( canvas.height * k );
+			var x = out.getContext( '2d' );
+			x.imageSmoothingQuality = 'high';
+			if ( jpeg ) {
+				x.fillStyle = '#ffffff';
+				x.fillRect( 0, 0, out.width, out.height );
+			}
+			x.drawImage( canvas, 0, 0, out.width, out.height );
+		}
+		out.toBlob( done, jpeg ? 'image/jpeg' : 'image/png', 0.9 );
 	}
 
 	function save( index ) {
@@ -957,7 +990,7 @@
 		return R.ensureFonts( state.title + ' ' + state.spots.join( ' ' ) ).then( function () {
 			drawInto( canvas, index );
 			return new Promise( function ( resolve, reject ) {
-				canvas.toBlob( function ( blob ) {
+				encode( canvas, function ( blob ) {
 					if ( ! blob ) {
 						return reject( new Error( 'blob' ) );
 					}
@@ -970,7 +1003,7 @@
 						URL.revokeObjectURL( url );
 					}, 4000 );
 					resolve();
-				}, 'image/png' );
+				} );
 			} );
 		} ).catch( function () {
 			ui.note.textContent = t( 'saveError' );
@@ -986,9 +1019,9 @@
 		return R.ensureFonts( state.title + ' ' + state.spots.join( ' ' ) + ' ' + state.author ).then( function () {
 			drawInto( canvas, index );
 			return new Promise( function ( resolve, reject ) {
-				canvas.toBlob( function ( blob ) {
+				encode( canvas, function ( blob ) {
 					return blob ? resolve( blob ) : reject( new Error( 'blob' ) );
-				}, 'image/png' );
+				} );
 			} );
 		} );
 	}

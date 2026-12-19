@@ -217,7 +217,13 @@ final readonly class Assets {
 			'overflow' => __( 'Metin kutuya sığmadı, kısaltın.', 'smi-studio' ),
 			'noPhoto' => __( 'Kapak için bir fotoğraf seçin.', 'smi-studio' ),
 			'saveError' => __( 'Görsel kaydedilemedi.', 'smi-studio' ),
-			'downloadThis' => __( 'Bu görseli indir (PNG)', 'smi-studio' ),
+			'downloadThis' => __( 'Bu görseli indir', 'smi-studio' ),
+			'exportFormat' => __( 'Dosya biçimi', 'smi-studio' ),
+			'fmtJpeg'      => __( 'JPEG (küçük dosya, önerilen)', 'smi-studio' ),
+			'fmtPng'       => __( 'PNG (kayıpsız, büyük)', 'smi-studio' ),
+			'exportSize'   => __( 'İndirme boyutu', 'smi-studio' ),
+			'size2x'       => __( '2× (2160 px geniş)', 'smi-studio' ),
+			'size1x'       => __( '1× (1080 px geniş)', 'smi-studio' ),
 			'downloadAll' => __( 'Hepsini indir (ZIP)', 'smi-studio' ),
 		];
 	}

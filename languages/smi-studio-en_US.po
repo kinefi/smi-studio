@@ -16,8 +16,16 @@ msgid "1. Yazı (isteğe bağlı)"
 msgstr "1. Post (optional)"
 
 #: includes/Assets.php
+msgid "1× (1080 px geniş)"
+msgstr "1× (1080 px wide)"
+
+#: includes/Assets.php
 msgid "2. İçerik"
 msgstr "2. Content"
+
+#: includes/Assets.php
+msgid "2× (2160 px geniş)"
+msgstr "2× (2160 px wide)"
 
 #: includes/Assets.php
 msgid "3. Kapak fotoğrafı"
@@ -96,8 +104,8 @@ msgid "Bu dosya geçerli bir SVG değil."
 msgstr "This file is not a valid SVG."
 
 #: includes/Assets.php
-msgid "Bu görseli indir (PNG)"
-msgstr "Download this image (PNG)"
+msgid "Bu görseli indir"
+msgstr "Download this image"
 
 #: includes/Updater.php
 msgid "Bu işlem için yetkiniz yok."
@@ -114,6 +122,10 @@ msgstr "You are not allowed to access this page."
 #: includes/Assets.php
 msgid "Dikey 4:5 (1080×1350)"
 msgstr "Portrait 4:5 (1080×1350)"
+
+#: includes/Assets.php
+msgid "Dosya biçimi"
+msgstr "File format"
 
 #: includes/Assets.php
 msgid "Dosya okunamadı. Dışa aktardığınız bir şablon dosyası seçin."
@@ -190,6 +202,10 @@ msgstr "Download all (ZIP)"
 #: includes/AdminMenu.php
 msgid "Her şablon, adı aynı olan yazı kategorisi için kullanılır. Eşleşme yoksa ilk şablon kullanılır. Rengi, ikonu ve yerleşimi (başlık, rozet, marka ve yazar satırının yeri, yazı boyutu) değiştirebilir, sıralamayı belirleyebilirsiniz."
 msgstr "Each template is used for the post category with the same name. If none matches, the first template is used. You can change the colours, icon and layout (position of title, badge, brand and author row, text size) and reorder the rows."
+
+#: includes/Assets.php
+msgid "JPEG (küçük dosya, önerilen)"
+msgstr "JPEG (small file, recommended)"
 
 #: includes/Assets.php
 msgid "Kapak"
@@ -294,6 +310,10 @@ msgstr "Center"
 #: includes/Assets.php
 msgid "Otomatik"
 msgstr "Auto"
+
+#: includes/Assets.php
+msgid "PNG (kayıpsız, büyük)"
+msgstr "PNG (lossless, large)"
 
 #: includes/Assets.php
 msgid "Parlaklık"
@@ -550,6 +570,10 @@ msgstr "Choose icon"
 #: includes/Assets.php
 msgid "İncelemede"
 msgstr "Pending review"
+
+#: includes/Assets.php
+msgid "İndirme boyutu"
+msgstr "Download size"
 
 #: includes/AdminMenu.php
 msgid "İçe aktar"

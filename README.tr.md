@@ -8,7 +8,7 @@ Bir yazıdan paylaşıma hazır sosyal medya görselleri üreten WordPress eklen
 
 ## Özellikler
 
-- **Stüdyo:** Bir yazı arayın; başlığı, yazarı, kategorisi, öne çıkan görseli ve alıntı önerileri otomatik dolar. Dilediğinizi değiştirin, en fazla üç spot seçin, önizleyin ve 2160×2700 PNG olarak indirin. Her şey tarayıcınızda çizilir; sunucuya hiçbir şey yüklenmez veya kaydedilmez.
+- **Stüdyo:** Bir yazı arayın; başlığı, yazarı, kategorisi, öne çıkan görseli ve alıntı önerileri otomatik dolar. Dilediğinizi değiştirin, en fazla üç spot seçin, önizleyin ve 2160×2700 JPEG (varsayılan, küçük) veya PNG olarak indirin. Her şey tarayıcınızda çizilir; sunucuya hiçbir şey yüklenmez veya kaydedilmez.
 - **Spot önerileri:** Yazıdan birebir alınan 250–500 karakterlik pasajlar; eklenti metni asla yeniden yazmaz.
 - **Kategori şablonları:** Her yazı kategorisi için ayrı renk, kapak tonu, şerit etiketi ve ikon. Eklentiyle altı hazır kategori gelir (Yazmalar, Haber Yorum, Tercümeler, Forum, Söylemeler, Derlemeler); şablon düzenleyici yol haritasında.
 - **Ayarlar:** Marka metni, yazarsız yazılarda gösterilecek ad ve görsel üretebilen roller.

@@ -3,6 +3,14 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.9.0] - 2026-12-19
+
+### Added
+- **Smaller downloads.** Images are now downloaded as **JPEG** (quality 90 %, a few hundred KB instead of several MB) by default; **PNG** stays available. A new **Download size** choice offers 2× (2160 px wide, as before) or 1× (1080 px wide). Both choices apply to single downloads and to the ZIP, and are remembered in the browser.
+
+### Changed
+- The download button no longer says PNG; file names end in `.jpg` or `.png` accordingly.
+
 ## [1.8.2] - 2026-12-18
 
 ### Changed

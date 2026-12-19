@@ -16,7 +16,15 @@ msgid "1. Yazı (isteğe bağlı)"
 msgstr ""
 
 #: includes/Assets.php
+msgid "1× (1080 px geniş)"
+msgstr ""
+
+#: includes/Assets.php
 msgid "2. İçerik"
+msgstr ""
+
+#: includes/Assets.php
+msgid "2× (2160 px geniş)"
 msgstr ""
 
 #: includes/Assets.php
@@ -96,7 +104,7 @@ msgid "Bu dosya geçerli bir SVG değil."
 msgstr ""
 
 #: includes/Assets.php
-msgid "Bu görseli indir (PNG)"
+msgid "Bu görseli indir"
 msgstr ""
 
 #: includes/Updater.php
@@ -113,6 +121,10 @@ msgstr ""
 
 #: includes/Assets.php
 msgid "Dikey 4:5 (1080×1350)"
+msgstr ""
+
+#: includes/Assets.php
+msgid "Dosya biçimi"
 msgstr ""
 
 #: includes/Assets.php
@@ -189,6 +201,10 @@ msgstr ""
 
 #: includes/AdminMenu.php
 msgid "Her şablon, adı aynı olan yazı kategorisi için kullanılır. Eşleşme yoksa ilk şablon kullanılır. Rengi, ikonu ve yerleşimi (başlık, rozet, marka ve yazar satırının yeri, yazı boyutu) değiştirebilir, sıralamayı belirleyebilirsiniz."
+msgstr ""
+
+#: includes/Assets.php
+msgid "JPEG (küçük dosya, önerilen)"
 msgstr ""
 
 #: includes/Assets.php
@@ -293,6 +309,10 @@ msgstr ""
 
 #: includes/Assets.php
 msgid "Otomatik"
+msgstr ""
+
+#: includes/Assets.php
+msgid "PNG (kayıpsız, büyük)"
 msgstr ""
 
 #: includes/Assets.php
@@ -549,6 +569,10 @@ msgstr ""
 
 #: includes/Assets.php
 msgid "İncelemede"
+msgstr ""
+
+#: includes/Assets.php
+msgid "İndirme boyutu"
 msgstr ""
 
 #: includes/AdminMenu.php
