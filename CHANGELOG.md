@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.9.1] - 2026-12-19
+
+### Fixed
+- **Correct author.** The author field was always filled with the WordPress post author (often the administrator). It now asks a new REST route (`smi-studio/v1/authors/<id>`) for the real byline: **PublishPress Authors** (also guest authors) or **Co-Authors Plus** when active, several authors joined with commas, otherwise the post author. The `smi_studio_post_authors` filter can change the names.
+
 ## [1.9.0] - 2026-12-19
 
 ### Added

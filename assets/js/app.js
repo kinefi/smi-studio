@@ -699,12 +699,21 @@
 	function loadPost( id ) {
 		ui.status.textContent = t( 'loadingPost' );
 		rest( 'posts/' + id + '?context=edit&_embed=1' ).then( function ( p ) {
+			return fetch( cfg.rest.ns + 'authors/' + id, { headers: { 'X-WP-Nonce': cfg.rest.nonce }, credentials: 'same-origin' } ).then( function ( r ) {
+				return r.ok ? r.json() : null;
+			} ).catch( function () {
+				return null;
+			} ).then( function ( a ) {
+				p.smiAuthors = ( a && a.names ) || [];
+				return p;
+			} );
+		} ).then( function ( p ) {
 			var emb = p._embedded || {};
 			var cats = ( emb[ 'wp:term' ] && emb[ 'wp:term' ][ 0 ] ) || [];
 			var media = emb[ 'wp:featuredmedia' ] && emb[ 'wp:featuredmedia' ][ 0 ];
 			state.post = p.id;
 			state.title = ( p.title && ( p.title.raw || p.title.rendered ) ) || '';
-			state.author = ( emb.author && emb.author[ 0 ] && emb.author[ 0 ].name ) || cfg.byline;
+			state.author = p.smiAuthors.join( ', ' ) || ( emb.author && emb.author[ 0 ] && emb.author[ 0 ].name ) || cfg.byline;
 			state.catIdx = S.matchCategory( cats.map( function ( c ) {
 				return c.name;
 			} ), cfg.categories );

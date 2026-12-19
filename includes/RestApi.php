@@ -23,6 +23,16 @@ final class RestApi {
 	public function routes(): void {
 		register_rest_route(
 			self::NAMESPACE_,
+			'/authors/(?P<id>\d+)',
+			[
+				'methods'             => 'GET',
+				'callback'            => [ $this, 'authors' ],
+				'permission_callback' => static fn( $request ): bool => current_user_can( 'edit_post', (int) $request['id'] ),
+			]
+		);
+
+		register_rest_route(
+			self::NAMESPACE_,
 			'/template',
 			[
 				'methods'             => 'POST',
@@ -40,6 +50,14 @@ final class RestApi {
 				],
 			]
 		);
+	}
+
+	/**
+	 * @param \WP_REST_Request $request Request with the post ID.
+	 * @return \WP_REST_Response
+	 */
+	public function authors( $request ) {
+		return rest_ensure_response( [ 'names' => Authors::names( (int) $request['id'] ) ] );
 	}
 
 	/**
