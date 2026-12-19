@@ -119,6 +119,10 @@ msgstr ""
 msgid "Bu sayfaya erişim izniniz yok."
 msgstr ""
 
+#: includes/AdminMenu.php
+msgid "Bütün kategori şablonları için geçerli başlangıç yerleşimi: konumlar, yazı boyutları, etiket ve yazı ölçüleri, fotoğraf görünümü. Bir kategori kendi yerleşiminde başka bir değer vermişse o kategoride kendi değeri geçerli olur. Kategoriyi ortak yerleşime döndürmek için satırındaki düğmeyi kullanın."
+msgstr ""
+
 #: includes/Assets.php
 msgid "Dikey 4:5 (1080×1350)"
 msgstr ""
@@ -305,6 +309,22 @@ msgstr ""
 
 #: includes/Assets.php
 msgid "Orta"
+msgstr ""
+
+#: includes/AdminMenu.php includes/Assets.php
+msgid "Ortak yerleşim"
+msgstr ""
+
+#: includes/Assets.php
+msgid "Ortak yerleşim (tüm şablonlar)"
+msgstr ""
+
+#: includes/AdminMenu.php includes/Assets.php
+msgid "Ortak yerleşime dön"
+msgstr ""
+
+#: includes/AdminMenu.php
+msgid "Ortak yerleşimi düzenle"
 msgstr ""
 
 #: includes/Assets.php

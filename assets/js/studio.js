@@ -193,5 +193,49 @@
 		return 0;
 	}
 
-	return { slugify: slugify, shortenTitle: shortenTitle, extractSpots: extractSpots, scoreSpot: scoreSpot, matchCategory: matchCategory, SPOT_MIN: SPOT_MIN, SPOT_MAX: SPOT_MAX };
+	function isObj( v ) {
+		return v !== null && typeof v === 'object' && ! Array.isArray( v );
+	}
+
+	/** Template layout over the common layout: own values win, groups (cover, spot, look) are merged value by value. */
+	function mergeLayout( common, own ) {
+		var out = {};
+		[ common, own ].forEach( function ( src ) {
+			Object.keys( src || {} ).forEach( function ( k ) {
+				var v = src[ k ];
+				if ( isObj( v ) ) {
+					out[ k ] = Object.assign( {}, isObj( out[ k ] ) ? out[ k ] : {}, v );
+				} else if ( v !== undefined && v !== null ) {
+					out[ k ] = v;
+				}
+			} );
+		} );
+		return out;
+	}
+
+	/** What is left of a layout when everything equal to the common layout is taken away. */
+	function diffLayout( layout, common ) {
+		var out = {};
+		common = common || {};
+		Object.keys( layout || {} ).forEach( function ( k ) {
+			var v = layout[ k ];
+			if ( isObj( v ) ) {
+				var group = {};
+				Object.keys( v ).forEach( function ( j ) {
+					var c = isObj( common[ k ] ) ? common[ k ][ j ] : undefined;
+					if ( JSON.stringify( v[ j ] ) !== JSON.stringify( c ) ) {
+						group[ j ] = v[ j ];
+					}
+				} );
+				if ( Object.keys( group ).length ) {
+					out[ k ] = group;
+				}
+			} else if ( v !== common[ k ] ) {
+				out[ k ] = v;
+			}
+		} );
+		return out;
+	}
+
+	return { mergeLayout: mergeLayout, diffLayout: diffLayout, slugify: slugify, shortenTitle: shortenTitle, extractSpots: extractSpots, scoreSpot: scoreSpot, matchCategory: matchCategory, SPOT_MIN: SPOT_MIN, SPOT_MAX: SPOT_MAX };
 } ) );

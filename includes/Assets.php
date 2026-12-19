@@ -52,6 +52,7 @@ final readonly class Assets {
 					'max'      => Categories::MAX,
 					'maxCustom' => Categories::MAX_CUSTOM_ICONS,
 					'siteCats' => Categories::defaults(),
+					'commonLayout' => Categories::common_layout(),
 					'i18n'     => [
 						'lookHeading' => __( 'Görünüm (karartma, renk tonu, fotoğraf)', 'smi-studio' ),
 						'lookDim' => __( 'Karartma', 'smi-studio' ),
@@ -69,6 +70,9 @@ final readonly class Assets {
 						'cancel'      => __( 'Vazgeç', 'smi-studio' ),
 						'editLayout'  => __( 'Yerleşimi düzenle', 'smi-studio' ),
 						'layoutCustom' => __( 'Özel yerleşim', 'smi-studio' ),
+						'layoutCommon' => __( 'Ortak yerleşim', 'smi-studio' ),
+						'layoutBack'  => __( 'Ortak yerleşime dön', 'smi-studio' ),
+						'commonName'  => __( 'Ortak yerleşim (tüm şablonlar)', 'smi-studio' ),
 						'layoutHint'  => __( 'Başlığı, rozeti, markayı, yazar satırını (kapakta) ve alıntı metnini (kartta) sürükleyin. Yaptığınız yerleşim, bu kategorideki yazıların başlangıç noktası olur; stüdyoda her yazı için ayrıca değiştirilebilir.', 'smi-studio' ),
 						'textScale'   => __( 'Tüm yazılar', 'smi-studio' ),
 						'labelScale'  => __( 'Etiket yazıları', 'smi-studio' ),
@@ -108,6 +112,7 @@ final readonly class Assets {
 			'brand'      => (string) $settings['brand_name'],
 			'byline'     => (string) $settings['byline_fallback'],
 			'categories' => $categories,
+			'commonLayout' => Categories::common_layout(),
 			'icons'      => Categories::icons_for( $categories ),
 			'logoUrl'    => ! empty( $settings['logo_id'] ) ? (string) wp_get_attachment_image_url( (int) $settings['logo_id'], 'full' ) : '',
 			'rest'       => [

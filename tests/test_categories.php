@@ -83,6 +83,13 @@ $look = Categories::sanitize_layout( array( 'look' => array( 'dim' => 999, 'tone
 check( array( 'look' => array( 'dim' => 150, 'brightness' => 90, 'saturate' => 120 ) ) === $look, 'look is clamped and defaults dropped' );
 check( array() === Categories::sanitize_layout( array( 'look' => array( 'dim' => 100, 'contrast' => 106, 'saturate' => 96 ) ) ), 'a look at its defaults leaves no trace' );
 
+// Common layout option.
+update_option( Categories::COMMON_KEY, array( 'scale' => 120, 'cover' => array( 'title' => array( 'x' => 5, 'y' => 0 ) ) ) );
+check( 120 === Categories::common_layout()['scale'] && 5 === Categories::common_layout()['cover']['title']['x'], 'common layout is read back sanitised' );
+update_option( Categories::COMMON_KEY, 'not json' );
+check( array() === Categories::common_layout(), 'a broken common layout is empty' );
+delete_option( Categories::COMMON_KEY );
+
 // Label scale in the layout.
 check( array( 'labelScale' => 130 ) === Categories::sanitize_layout( array( 'labelScale' => 130 ) ) && array( 'labelScale' => 150 ) === Categories::sanitize_layout( array( 'labelScale' => 999 ) ) && array( 'labelScale' => 70 ) === Categories::sanitize_layout( array( 'labelScale' => 1 ) ) && array() === Categories::sanitize_layout( array( 'labelScale' => 100 ) ), 'label scale is clamped, default dropped' );
 

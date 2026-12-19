@@ -27,6 +27,7 @@ foreach ( $smi_site_ids as $smi_site_id ) {
 		delete_option( 'smi_settings' );
 		delete_option( 'smi_categories' );
 		delete_option( 'smi_custom_icons' );
+		delete_option( 'smi_common_layout' );
 	}
 
 	if ( is_multisite() ) {

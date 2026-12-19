@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/kinefi/smi-studio
  * Update URI:        https://github.com/kinefi/smi-studio
  * Description:       Generates social media images from posts: a cover and up to three quote cards per post, rendered in the browser with customizable category templates, colours and logo, and downloaded as PNG or ZIP.
- * Version:           1.9.1
+ * Version:           1.10.0
  * Requires at least: 7.0
  * Tested up to:      7.2
  * Requires PHP:      8.3
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SMI_VERSION', '1.9.1' );
+define( 'SMI_VERSION', '1.10.0' );
 define( 'SMI_PLUGIN_FILE', __FILE__ );
 define( 'SMI_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SMI_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

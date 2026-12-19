@@ -3,6 +3,14 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.10.0] - 2026-12-19
+
+### Added
+- **Common layout.** Settings → *Common layout* holds one layout (positions, text sizes, *All texts* and *Label texts* scales, photo look) that applies to every category template. Where a template has its own value, its own value wins; everything else follows the common layout, so one change reaches all categories. Each template row shows *Common layout* or *Custom layout* and has a **Back to the common layout** button. The studio starts from the common layout plus the template's own values, and *Save to template* stores only what differs from the common layout. The common layout is part of the template export/import and is removed with the other settings on uninstall.
+
+### Note
+- A template cannot set a value back to the standard one while the common layout sets something else for it (standard values are never stored). Use **Back to the common layout**, or change the common layout.
+
 ## [1.9.1] - 2026-12-19
 
 ### Fixed

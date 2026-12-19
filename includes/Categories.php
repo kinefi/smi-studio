@@ -14,6 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final readonly class Categories {
 	public const OPTION_KEY = 'smi_categories';
+	/** Layout shared by all templates; a template's own layout values win over it. */
+	public const COMMON_KEY = 'smi_common_layout';
 	public const MAX        = 24;
 	public const MAX_OFFSET = 800;
 
@@ -306,6 +308,11 @@ final readonly class Categories {
 		'cover' => [ 'title', 'badge', 'brand', 'meta' ],
 		'spot'  => [ 'text' ],
 	];
+
+	/** @return array<string, mixed> The layout shared by all templates (empty when none is set). */
+	public static function common_layout(): array {
+		return self::sanitize_layout( get_option( self::COMMON_KEY, [] ) );
+	}
 
 	/**
 	 * The template's layout: where the movable elements sit (offsets in design units from their standard place)

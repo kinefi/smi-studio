@@ -10,6 +10,18 @@ function test( name, fn ) {
 	console.log( '  ok  ' + name );
 }
 
+test( 'mergeLayout puts a template layout over the common one, value by value', () => {
+	const { mergeLayout, diffLayout } = require( '../assets/js/studio.js' );
+	const common = { cover: { title: { x: 0, y: -40 }, badge: { x: 10, y: 0 } }, scale: 120, look: { dim: 80, tone: 90 } };
+	const own = { cover: { badge: { x: 0, y: 30 } }, look: { dim: 60 }, titleSize: 50 };
+	const m = mergeLayout( common, own );
+	assert.deepEqual( m, { cover: { title: { x: 0, y: -40 }, badge: { x: 0, y: 30 } }, scale: 120, look: { dim: 60, tone: 90 }, titleSize: 50 } );
+	assert.deepEqual( mergeLayout( common, null ), common );
+	assert.deepEqual( mergeLayout( undefined, own ), own );
+	assert.deepEqual( diffLayout( m, common ), own );
+	assert.deepEqual( diffLayout( common, common ), {} );
+} );
+
 test( 'slugify turns Turkish letters into ASCII', () => {
 	assert.equal( slugify( 'Kumandadan Sığınağa: Rusya, Ukrayna' ), 'kumandadan-siginaga-rusya-ukrayna' );
 	assert.equal( slugify( 'ÇĞİÖŞÜ çğıöşü âîû' ), 'cgiosu-cgiosu-aiu' );

@@ -224,7 +224,7 @@
 
 	/* The template's layout is the starting point; what the user changes for this post is stored on top of it. */
 	function tplLayout() {
-		return ( cfg.categories[ state.catIdx ] && cfg.categories[ state.catIdx ].layout ) || {};
+		return S.mergeLayout( cfg.commonLayout, cfg.categories[ state.catIdx ] && cfg.categories[ state.catIdx ].layout );
 	}
 
 	function effOffsets( tab ) {
@@ -488,7 +488,7 @@
 			method: 'POST',
 			headers: { 'X-WP-Nonce': cfg.rest.nonce, 'Content-Type': 'application/json' },
 			credentials: 'same-origin',
-			body: JSON.stringify( { slug: c.slug, layout: layout } )
+			body: JSON.stringify( { slug: c.slug, layout: S.diffLayout( layout, cfg.commonLayout ) } )
 		} ).then( function ( r ) {
 			if ( ! r.ok ) {
 				throw new Error( String( r.status ) );

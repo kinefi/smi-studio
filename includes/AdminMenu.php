@@ -80,6 +80,14 @@ final class AdminMenu {
 		);
 		register_setting(
 			self::SETTINGS_GROUP,
+			Categories::COMMON_KEY,
+			[
+				'type'              => 'array',
+				'sanitize_callback' => [ Categories::class, 'sanitize_layout' ],
+			]
+		);
+		register_setting(
+			self::SETTINGS_GROUP,
 			Categories::OPTION_KEY,
 			[
 				'type'              => 'array',
@@ -198,6 +206,15 @@ final class AdminMenu {
 					</tr>
 				</table>
 
+				<h2><?php esc_html_e( 'Ortak yerleşim', 'smi-studio' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Bütün kategori şablonları için geçerli başlangıç yerleşimi: konumlar, yazı boyutları, etiket ve yazı ölçüleri, fotoğraf görünümü. Bir kategori kendi yerleşiminde başka bir değer vermişse o kategoride kendi değeri geçerli olur. Kategoriyi ortak yerleşime döndürmek için satırındaki düğmeyi kullanın.', 'smi-studio' ); ?></p>
+				<?php $common = Categories::common_layout(); ?>
+				<input type="hidden" id="smi-common-layout" name="<?php echo esc_attr( Categories::COMMON_KEY ); ?>" value="<?php echo esc_attr( empty( $common ) ? '' : (string) wp_json_encode( $common ) ); ?>">
+				<p class="smi-cat-tools">
+					<button type="button" class="button" id="smi-common-btn"><?php esc_html_e( 'Ortak yerleşimi düzenle', 'smi-studio' ); ?></button>
+					<span class="description" id="smi-common-state"></span>
+				</p>
+
 				<h2><?php esc_html_e( 'Kategori şablonları', 'smi-studio' ); ?></h2>
 				<p class="description"><?php esc_html_e( 'Her şablon, adı aynı olan yazı kategorisi için kullanılır. Eşleşme yoksa ilk şablon kullanılır. Rengi, ikonu ve yerleşimi (başlık, rozet, marka ve yazar satırının yeri, yazı boyutu) değiştirebilir, sıralamayı belirleyebilirsiniz.', 'smi-studio' ); ?></p>
 				<table class="widefat striped smi-cat-table">
@@ -275,6 +292,7 @@ final class AdminMenu {
 				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[layout]" value="<?php echo esc_attr( empty( $category['layout'] ) ? '' : (string) wp_json_encode( $category['layout'] ) ); ?>">
 				<button type="button" class="button smi-layout-btn"><?php esc_html_e( 'Yerleşimi düzenle', 'smi-studio' ); ?></button>
 				<span class="smi-layout-state description"></span>
+				<button type="button" class="button-link smi-layout-back" hidden><?php esc_html_e( 'Ortak yerleşime dön', 'smi-studio' ); ?></button>
 			</td>
 			<td class="smi-row-actions">
 				<button type="button" class="button-link smi-up" title="<?php esc_attr_e( 'Yukarı taşı', 'smi-studio' ); ?>">↑</button>

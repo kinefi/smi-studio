@@ -119,6 +119,10 @@ msgstr "Use this logo"
 msgid "Bu sayfaya erişim izniniz yok."
 msgstr "You are not allowed to access this page."
 
+#: includes/AdminMenu.php
+msgid "Bütün kategori şablonları için geçerli başlangıç yerleşimi: konumlar, yazı boyutları, etiket ve yazı ölçüleri, fotoğraf görünümü. Bir kategori kendi yerleşiminde başka bir değer vermişse o kategoride kendi değeri geçerli olur. Kategoriyi ortak yerleşime döndürmek için satırındaki düğmeyi kullanın."
+msgstr "The starting layout for all category templates: positions, text sizes, label and text scales, photo look. Where a category sets its own value, its own value is used for that category. Use the button in a category row to return it to the common layout."
+
 #: includes/Assets.php
 msgid "Dikey 4:5 (1080×1350)"
 msgstr "Portrait 4:5 (1080×1350)"
@@ -306,6 +310,22 @@ msgstr "Focus point"
 #: includes/Assets.php
 msgid "Orta"
 msgstr "Center"
+
+#: includes/AdminMenu.php includes/Assets.php
+msgid "Ortak yerleşim"
+msgstr "Common layout"
+
+#: includes/Assets.php
+msgid "Ortak yerleşim (tüm şablonlar)"
+msgstr "Common layout (all templates)"
+
+#: includes/AdminMenu.php includes/Assets.php
+msgid "Ortak yerleşime dön"
+msgstr "Back to the common layout"
+
+#: includes/AdminMenu.php
+msgid "Ortak yerleşimi düzenle"
+msgstr "Edit the common layout"
 
 #: includes/Assets.php
 msgid "Otomatik"
